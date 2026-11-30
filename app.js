@@ -31,7 +31,7 @@ class ExamApp {
     // Config state
     this.config = {
       difficulty: 'all',
-      count: 20,
+      count: 30,
       mode: 'practice', // 'practice' or 'exam'
       shuffleQuestions: true,
       soundEnabled: true
@@ -66,7 +66,7 @@ class ExamApp {
     this.wizardState = {
       device: savedDevice,
       difficulty: 'all',
-      count: 20,
+      count: 30,
       mode: 'practice'
     };
 
@@ -899,12 +899,52 @@ class ExamApp {
         pool = pool.filter(q => q.difficulty === this.config.difficulty);
       }
 
-      // 1. Random a new number of quiz / question order:
-      pool = this.shuffleArray(pool);
-      const limit = Math.min(this.config.count, pool.length);
-      const chosen = pool.slice(0, limit);
+      // ==========================================
+      // ANTI-REPETITION ENGINE (สุ่มไม่ซ้ำข้อจนกว่าจะครบ 150 ข้อ)
+      // ==========================================
+      const seenKey = `rywreviewer_seen_${this.currentSubject}_${this.currentLesson}_${this.config.difficulty}`;
+      let seenIds = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'));
 
-      // 2. Random a new choice order for every question (so ก, ข, ค, ง move every time!):
+      // Filter questions not seen in current rotation
+      let unseenPool = pool.filter(q => !seenIds.has(q.id));
+      const requestedLimit = Math.min(this.config.count, pool.length);
+
+      let chosen = [];
+      if (unseenPool.length >= requestedLimit) {
+        // Sufficient unseen questions available
+        unseenPool = this.shuffleArray(unseenPool);
+        chosen = unseenPool.slice(0, requestedLimit);
+        chosen.forEach(q => seenIds.add(q.id));
+        localStorage.setItem(seenKey, JSON.stringify([...seenIds]));
+      } else {
+        // Reached end of current 150 question cycle: Take remaining unseen, then reset rotation
+        chosen = [...unseenPool];
+        seenIds.clear();
+
+        const remainingNeeded = requestedLimit - chosen.length;
+        const chosenIds = new Set(chosen.map(q => q.id));
+        let freshPool = pool.filter(q => !chosenIds.has(q.id));
+        freshPool = this.shuffleArray(freshPool);
+        const topUp = freshPool.slice(0, remainingNeeded);
+
+        chosen = [...chosen, ...topUp];
+        chosen.forEach(q => seenIds.add(q.id));
+        localStorage.setItem(seenKey, JSON.stringify([...seenIds]));
+
+        try {
+          const toast = document.createElement('div');
+          toast.className = 'exp-floating-toast';
+          toast.style.background = 'linear-gradient(135deg, #6366f1, #3b82f6)';
+          toast.innerHTML = `<span>🔄 ทำโจทย์ครบชุด 150 ข้อแล้ว! ระบบเริ่มวนรอบสุ่มใหม่</span>`;
+          document.body.appendChild(toast);
+          setTimeout(() => { if (toast && toast.parentNode) toast.parentNode.removeChild(toast); }, 2200);
+        } catch (e) {}
+      }
+
+      // Final shuffle of selected questions
+      chosen = this.shuffleArray(chosen);
+
+      // Randomize choice order for every question (so ก, ข, ค, ง move every time!)
       this.quizQuestions = chosen.map(q => {
         const correctChoiceText = q.choices[q.answer];
         const shuffledChoices = this.shuffleArray(q.choices);

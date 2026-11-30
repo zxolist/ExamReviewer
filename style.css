@@ -2882,3 +2882,49 @@ body.pc-ui .app-main {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+
+/* Passed / Tested Subject Styles (icon เทาๆ แต่ยังคลิกทำข้อสอบได้เต็มที่) */
+.passed-icon {
+  filter: grayscale(1) !important;
+  opacity: 0.65 !important;
+  transition: all 0.25s ease !important;
+}
+.subject-pill-btn.passed:hover .passed-icon,
+.subject-card.passed-card:hover .passed-icon,
+.subject-pill-btn.passed.active .passed-icon,
+.subject-card.passed-card.active .passed-icon {
+  filter: grayscale(0.25) !important;
+  opacity: 0.9 !important;
+}
+.subject-status-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  color: #64748b;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+[data-theme="dark"] .subject-status-tag {
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+}
+.status-badge-passed {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.15);
+  color: #64748b;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+[data-theme="dark"] .status-badge-passed {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.25);
+}

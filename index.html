@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>RywReviewer - ระบบติวสอบทบทวน: การประกอบธุรกิจ ม.5 (คลังข้อสอบ 50 ข้อ)</title>
+  <title>RywReviewer - ระบบติวสอบทบทวน: การประกอบธุรกิจ & ประวัติศาสตร์สากล ม.5 (คลังข้อสอบ 150 ข้อ)</title>
   
   <!-- SEO & Social Sharing (Open Graph for Netlify deployment) -->
   <meta name="title" content="RywReviewer - คลังข้อสอบทบทวน การประกอบธุรกิจ ม.5">
   <meta name="description" content="เว็บแอปพลิเคชันสำหรับติวและทบทวนข้อสอบวิชาการประกอบธุรกิจ ม.5 พร้อมระบบเฉลยละเอียด แฟลชการ์ด สรุปหัวใจสำคัญ และระบบทำซ้ำเฉพาะข้อที่ผิด">
   <meta property="og:type" content="website">
   <meta property="og:title" content="RywReviewer - คลังข้อสอบทบทวน การประกอบธุรกิจ ม.5">
-  <meta property="og:description" content="ระบบติวเข้มก่อนสอบจริง 50 ข้อ เลือกระดับความยากได้ พร้อมโหมดจำลองสอบและแฟลชการ์ด">
+  <meta property="og:description" content="ระบบติวเข้มก่อนสอบจริง 150 ข้อ พร้อมระบบสุ่มไม่ซ้ำ เลือกระดับความยากได้ พร้อมโหมดจำลองสอบและแฟลชการ์ด">
   <meta property="og:image" content="ui_mockup_quiz.svg">
   <meta name="theme-color" content="#4f46e5">
 
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=20261124_10">
+  <link rel="stylesheet" href="style.css?v=20261124_12">
   <!-- Critical CSS for Subject Selector and Device Mode (Bypasses any CDN cache) -->
   <style>
     .subject-bar-wrapper {
@@ -178,7 +178,7 @@
         </div>
         <div>
           <div class="logo-title">RywReviewer</div>
-          <div class="logo-subtitle">การประกอบธุรกิจ ม.5 (50 ข้อ)</div>
+          <div class="logo-subtitle">การประกอบธุรกิจ ม.5 (150 ข้อ)</div>
         </div>
       </div>
 
@@ -230,15 +230,17 @@
         <span>เลือกวิชา:</span>
       </div>
       <div class="subject-pills-list" id="subject-pills-list">
-        <button class="subject-pill-btn active" data-subject="thurakid" id="subject-pill-thurakid" type="button" onclick="window.examApp?.switchSubject('thurakid')">
-          <span class="subject-pill-icon">💼</span>
+        <button class="subject-pill-btn active passed" data-subject="thurakid" id="subject-pill-thurakid" type="button" onclick="window.examApp?.switchSubject('thurakid')" title="การประกอบธุรกิจ ม.5 (สอบแล้ว - คลิกทบทวนได้ 100%)">
+          <span class="subject-pill-icon passed-icon">💼</span>
           <span class="subject-pill-name">การประกอบธุรกิจ ม.5</span>
-          <span class="subject-pill-badge" id="subject-badge-thurakid">50 ข้อ</span>
+          <span class="subject-status-tag">✓ สอบแล้ว</span>
+          <span class="subject-pill-badge" id="subject-badge-thurakid">150 ข้อ</span>
         </button>
-        <button class="subject-pill-btn" data-subject="history" id="subject-pill-history" type="button" onclick="window.examApp?.switchSubject('history')">
-          <span class="subject-pill-icon">🏛️</span>
+        <button class="subject-pill-btn passed" data-subject="history" id="subject-pill-history" type="button" onclick="window.examApp?.switchSubject('history')" title="ประวัติศาสตร์สากล ม.5 (สอบแล้ว - คลิกทบทวนได้ 100%)">
+          <span class="subject-pill-icon passed-icon">🏛️</span>
           <span class="subject-pill-name">ประวัติศาสตร์สากล ม.5</span>
-          <span class="subject-pill-badge" id="subject-badge-history">50 ข้อ</span>
+          <span class="subject-status-tag">✓ สอบแล้ว</span>
+          <span class="subject-pill-badge" id="subject-badge-history">150 ข้อ</span>
         </button>
         <button class="subject-pill-btn add-subject-btn" id="btn-add-subject" type="button" title="เพิ่มวิชาใหม่หรือขยายบทเรียน">
           <span class="subject-pill-icon">➕</span>
@@ -317,7 +319,7 @@
       <section id="screen-setup" class="glass-card">
         <div class="setup-hero">
           <h1>🎯 เตรียมความพร้อมก่อนสอบจริง</h1>
-          <p>คลังข้อสอบทบทวนวิชาการประกอบธุรกิจ ม.5 รวม 50 ข้อ พร้อมเฉลยละเอียดและวิเคราะห์ผล</p>
+          <p>คลังข้อสอบทบทวนเข้มข้น ม.5 รวม 150 ข้อต่อวิชา พร้อมระบบสุ่มข้อไม่ซ้ำ</p>
           <div style="margin-top: 0.85rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
             <button id="btn-hero-profile" class="btn-secondary" style="padding: 0.45rem 1rem; font-size: 0.9rem; border-color: #10b981; color: #10b981;" onclick="window.examApp?.openNicknameModal()">
               <span>👤 ชื่อผู้สอบ: <strong id="hero-nickname-display">ผู้สอบ</strong> (คลิกเปลี่ยนชื่อ)</span>
@@ -363,17 +365,20 @@
           <span>📚</span> 1. เลือกวิชาที่ต้องการสอบ (Select Subject)
         </div>
         <div class="subject-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
-          <div class="option-card subject-card active" data-subject="thurakid" role="button" tabindex="0" onclick="window.examApp?.switchSubject('thurakid')">
+          <div class="option-card subject-card active passed-card" data-subject="thurakid" role="button" tabindex="0" onclick="window.examApp?.switchSubject('thurakid')">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
-              <span style="font-size: 1.6rem;">💼</span>
-              <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: var(--primary); font-weight: 700;">50 ข้อ (2 บท)</span>
+              <span class="passed-icon" style="font-size: 1.6rem;">💼</span>
+              <div style="display: flex; align-items: center; gap: 0.35rem;">
+                <span class="status-badge-passed">✓ สอบแล้ว</span>
+                <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: var(--primary); font-weight: 700;">150 ข้อ (2 บท)</span>
+              </div>
             </div>
             <div class="option-card-title" style="font-size: 1.05rem;">การประกอบธุรกิจ ม.5</div>
-            <div class="option-card-desc">รูปแบบธุรกิจ, หุ้นส่วน, บริษัท, สภาพแวดล้อมธุรกิจ & วงจรชีวิตธุรกิจ</div>
+            <div class="option-card-desc">รูปแบบธุรกิจ, หุ้นส่วน, บริษัท, สภาพแวดล้อมธุรกิจ & วงจรชีวิตธุรกิจ <span style="display:block; font-size: 0.78rem; color: #10b981; margin-top: 0.2rem; font-weight: 600;">(สอบแล้ว • คลิกทำข้อสอบทบทวนซ้ำได้ 100%)</span></div>
             <div class="subject-card-progress-wrap">
               <div class="subject-progress-info">
                 <span>ความแม่นยำ</span>
-                <span id="subject-progress-text-thurakid">0% (0/50 ข้อ)</span>
+                <span id="subject-progress-text-thurakid">0% (0/150 ข้อ)</span>
               </div>
               <div class="subject-progress-track">
                 <div id="subject-progress-bar-thurakid" class="subject-progress-bar" style="width: 0%;"></div>
@@ -381,17 +386,20 @@
             </div>
           </div>
 
-          <div class="option-card subject-card" data-subject="history" role="button" tabindex="0" onclick="window.examApp?.switchSubject('history')">
+          <div class="option-card subject-card passed-card" data-subject="history" role="button" tabindex="0" onclick="window.examApp?.switchSubject('history')">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
-              <span style="font-size: 1.6rem;">🏛️</span>
-              <span class="badge" style="background: rgba(217, 119, 6, 0.12); color: #d97706; font-weight: 700;">50 ข้อ (3 บท)</span>
+              <span class="passed-icon" style="font-size: 1.6rem;">🏛️</span>
+              <div style="display: flex; align-items: center; gap: 0.35rem;">
+                <span class="status-badge-passed">✓ สอบแล้ว</span>
+                <span class="badge" style="background: rgba(217, 119, 6, 0.12); color: #d97706; font-weight: 700;">150 ข้อ (4 บท)</span>
+              </div>
             </div>
             <div class="option-card-title" style="font-size: 1.05rem;">ประวัติศาสตร์สากล ม.5</div>
-            <div class="option-card-desc">เวลาและศักราช (พ.ศ./ค.ศ./ฮ.ศ./ร.ศ.), การแบ่งยุคสมัย & อารยธรรมโบราณ/จีน</div>
+            <div class="option-card-desc">เวลาและศักราช (พ.ศ./ค.ศ./ฮ.ศ./ร.ศ.), การแบ่งยุคสมัย & อารยธรรมโบราณ/จีน <span style="display:block; font-size: 0.78rem; color: #10b981; margin-top: 0.2rem; font-weight: 600;">(สอบแล้ว • คลิกทำข้อสอบทบทวนซ้ำได้ 100%)</span></div>
             <div class="subject-card-progress-wrap">
               <div class="subject-progress-info">
                 <span>ความแม่นยำ</span>
-                <span id="subject-progress-text-history">0% (0/50 ข้อ)</span>
+                <span id="subject-progress-text-history">0% (0/150 ข้อ)</span>
               </div>
               <div class="subject-progress-track">
                 <div id="subject-progress-bar-history" class="subject-progress-bar" style="width: 0%; background: #d97706;"></div>
@@ -416,7 +424,7 @@
           <div class="option-card difficulty-card active" data-difficulty="all">
             <div class="option-card-title">
               <span>🌟 รวมทุกระดับ (All)</span>
-              <span class="badge" style="background:#eef2ff; color:#4f46e5;">50 ข้อ</span>
+              <span class="badge" style="background:#eef2ff; color:#4f46e5;">150 ข้อ</span>
             </div>
             <div class="option-card-desc">สุ่มรวมครบทุกประเด็นตั้งแต่พื้นฐานจนถึงโจทย์วิเคราะห์</div>
           </div>
@@ -448,11 +456,11 @@
           <span>🔢</span> 4. จำนวนข้อสอบที่ต้องการทำ
         </div>
         <div class="number-pills">
-          <button class="number-pill count-pill" data-count="5">5 ข้อ</button>
-          <button class="number-pill count-pill" data-count="10">10 ข้อ</button>
-          <button class="number-pill count-pill active" data-count="20">20 ข้อ</button>
-          <button class="number-pill count-pill" data-count="30">30 ข้อ</button>
-          <button class="number-pill count-pill" data-count="all">ทั้งหมด (50)</button>
+          <button class="number-pill count-pill" data-count="15">15 ข้อ (ด่วน)</button>
+          <button class="number-pill count-pill active" data-count="30">30 ข้อ (มาตรฐาน)</button>
+          <button class="number-pill count-pill" data-count="60">60 ข้อ (เข้มข้น)</button>
+          <button class="number-pill count-pill" data-count="100">100 ข้อ (มาราธอน)</button>
+          <button class="number-pill count-pill" data-count="all">ทั้งหมด (150 ข้อ)</button>
         </div>
 
         <!-- Mode Selection -->
@@ -1787,8 +1795,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="questions_data.js?v=20261124_10"></script>
-  <script src="app.js?v=20261124_10"></script>
+  <script src="questions_data.js?v=20261124_12"></script>
+  <script src="app.js?v=20261124_12"></script>
   <!-- ================= EXPAND SUBJECT / LESSON MODAL ================= -->
   <div id="expand-subject-modal" class="wizard-modal-backdrop" style="display: none;">
     <div class="wizard-card" style="max-width: 540px;">
