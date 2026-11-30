@@ -753,7 +753,8 @@ class ExamApp {
   switchTab(tab) {
     if (tab === 'cheatsheet') tab = 'learn';
     this.activeTab = tab;
-    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+    // Synchronize both Desktop Top Nav and Mobile Bottom Nav
+    document.querySelectorAll('.nav-tab-btn, .mobile-nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tab || (tab === 'learn' && btn.dataset.tab === 'cheatsheet'));
     });
 
@@ -2158,6 +2159,8 @@ class ExamApp {
       if (badge) badge.textContent = '📖 เอกสารทบทวนเตรียมสอบ • ประวัติศาสตร์สากล ม.5';
       if (title) title.textContent = 'สรุปเข้มก่อนสอบ: เวลา ยุคสมัย และอารยธรรมจีน';
       if (sub) sub.textContent = 'สูตรเทียบ 6 ศักราชสำคัญ, ยุคก่อนประวัติศาสตร์ vs ประวัติศาสตร์, สรุป 11 ราชวงศ์จีน และแนวข้อสอบจริง 12 ข้อ';
+      const searchBox = document.getElementById('learn-search-box');
+      if (searchBox) searchBox.placeholder = '🔍 ค้นหาคำสำคัญ เช่น จิ๋นซี, ฮ่องกง, พ.ศ., มาร์โค โปโล, ขงจื๊อ...';
       if (pillsContainer) {
         pillsContainer.innerHTML = `
           <button class="learn-filter-btn active" data-chapter="all">🌟 เนื้อหาทั้งหมด</button>
@@ -2181,6 +2184,8 @@ class ExamApp {
       if (badge) badge.textContent = '📖 เอกสารทบทวนเตรียมสอบ • การงานอาชีพ 2 (งานธุรกิจ) ม.5';
       if (title) title.textContent = 'สรุปเนื้อหาเข้มข้น: องค์กรธุรกิจ และ วงจรชีวิตธุรกิจ';
       if (sub) sub.textContent = 'รวบรวมประเด็นหลัก คำจำกัดความ จุดเน้นข้อสอบ และตารางเปรียบเทียบครบถ้วนตามบทเรียน อ่านจบเข้าใจได้ใน 5-10 นาที';
+      const searchBox = document.getElementById('learn-search-box');
+      if (searchBox) searchBox.placeholder = '🔍 ค้นหาคำสำคัญ เช่น รัฐวิสาหกิจ, ห้างหุ้นส่วน, SWOT, 4 ระยะ...';
       if (pillsContainer) {
         pillsContainer.innerHTML = `
           <button class="learn-filter-btn active" data-chapter="all">🌟 เนื้อหาทั้งหมด</button>
@@ -2500,6 +2505,23 @@ class ExamApp {
     if (heroDisplay) heroDisplay.textContent = displayName;
   }
 
+  setLearnViewMode(mode) {
+    const container = document.getElementById('tab-view-learn');
+    const btnCards = document.getElementById('btn-learn-view-cards');
+    const btnTable = document.getElementById('btn-learn-view-table');
+
+    if (container) {
+      if (mode === 'table') {
+        container.classList.add('learn-view-table-mode');
+      } else {
+        container.classList.remove('learn-view-table-mode');
+      }
+    }
+    if (btnCards) btnCards.classList.toggle('active', mode === 'cards');
+    if (btnTable) btnTable.classList.toggle('active', mode === 'table');
+    try { this.playSound('click'); } catch (e) {}
+  }
+
 }
 
 // Instantiate on DOMContentLoaded
@@ -2535,4 +2557,7 @@ document.addEventListener('DOMContentLoaded', () => {
   } catch (err) {
     console.warn('URL param parse error:', err);
   }
+
+
+
 });
