@@ -28,3 +28,9 @@ Before claiming work is done, actually inspect the live website (`https://rywrev
 3. Play through **MCQ & Fill-in-the-Blank (`เติมคำ`)** — verify input typing, hint/50:50, grading, explanation reveal, and Next unlock.
 4. Check **Flashcards**, **Search Bank**, **Theme toggle**, and **Browser Console** (must have 0 JS/console errors).
 5. Fix any visual, layout, or content defect found during the live site walkthrough before finishing.
+
+## Rule 2: Always Commit & Push to GitHub When Work Is Finished
+When a task is completed and verified cleanly:
+1. Remove any temporary build/debug helper scripts from the workspace.
+2. Run `git status`, stage all project changes, commit with a clear message, and **always run `git push origin main`** so GitHub and Netlify stay 100% up to date. Never leave finished work unpushed.
+

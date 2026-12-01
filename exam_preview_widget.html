@@ -3547,6 +3547,174 @@ body.pc-ui .app-main {
   }
 }
 
+/* ==========================================================================
+   SUBJECT PICKER TAB (2-COLUMN SCROLLABLE GRID - ตามแบบร่างผู้ใช้)
+   ========================================================================== */
+.subjects-hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.subjects-hub-search {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--card-border);
+  background: rgba(0, 0, 0, 0.03);
+  margin-bottom: 1rem;
+}
+[data-theme="dark"] .subjects-hub-search {
+  background: rgba(255, 255, 255, 0.04);
+}
+.subjects-hub-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.subjects-hub-scrollbox {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 0.25rem 0.65rem 0.5rem 0.15rem;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) rgba(148, 163, 184, 0.2);
+}
+.subjects-hub-scrollbox::-webkit-scrollbar {
+  width: 8px;
+}
+.subjects-hub-scrollbox::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.15);
+  border-radius: 999px;
+}
+.subjects-hub-scrollbox::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+.subject-hub-card {
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 18px;
+  padding: 1rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55rem;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  text-align: left;
+  position: relative;
+}
+.subject-hub-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+.subject-hub-card.active {
+  border-color: var(--primary);
+  background: rgba(99, 102, 241, 0.06);
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.18);
+}
+[data-subject-theme="biology"] .subject-hub-card.active,
+.subject-hub-card.active[data-subject="biology"] {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.09);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.2);
+}
+.subject-hub-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.subject-hub-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.subject-hub-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+.subject-hub-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+.subject-hub-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+  flex-wrap: wrap;
+}
+.subject-hub-chip {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-main);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+.subject-hub-chip:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+.subject-hub-add-card {
+  border-style: dashed;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 150px;
+}
+
+@media (max-width: 640px) {
+  .subjects-hub-scrollbox {
+    gap: 0.6rem;
+    max-height: 62vh;
+    padding-right: 0.45rem;
+  }
+  .subject-hub-card {
+    padding: 0.8rem 0.7rem;
+    border-radius: 14px;
+  }
+  .subject-hub-icon {
+    font-size: 1.45rem;
+  }
+  .subject-hub-title {
+    font-size: 0.94rem;
+  }
+  .subject-hub-meta {
+    font-size: 0.74rem;
+  }
+  .mobile-nav-btn {
+    font-size: 0.67rem !important;
+  }
+}
+
+
 
 </style>
   <!-- Critical CSS for Subject Selector and Device Mode (Bypasses any CDN cache) -->
@@ -3713,6 +3881,9 @@ body.pc-ui .app-main {
 
       <!-- Navigation Tabs -->
       <nav class="nav-tabs">
+        <button class="nav-tab-btn" data-tab="subjects">
+          <span>📚</span> <span>เลือกวิชา</span>
+        </button>
         <button class="nav-tab-btn active" data-tab="quiz">
           <span>📝</span> <span>ทำข้อสอบ</span>
         </button>
@@ -3846,6 +4017,30 @@ body.pc-ui .app-main {
 
   <!-- Main Container -->
   <main class="app-main">
+
+    <!-- ================= TAB 0: SUBJECTS HUB (เลือกวิชาง่าย 2 คอลัมน์ เลื่อนลงได้) ================= -->
+    <div id="tab-view-subjects" style="display: none;">
+      <section class="glass-card">
+        <div class="subjects-hub-header">
+          <div>
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.25rem;">📚 เลือกวิชาที่ต้องการติว</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">
+              เลือกวิชาแบบตาราง 2 คอลัมน์ (เลื่อนขึ้น-ลงด้านขวา) เพื่อสลับไปทำข้อสอบหรืออ่านสรุปทันที
+            </p>
+          </div>
+          <span id="subjects-hub-count" class="badge" style="background: rgba(99, 102, 241, 0.14); color: var(--primary); font-weight: 800;">3 วิชา</span>
+        </div>
+
+        <div class="subjects-hub-search">
+          <span>🔍</span>
+          <input type="text" id="subjects-hub-search-input" placeholder="ค้นหาชื่อวิชา เช่น ชีวะ, ธุรกิจ, ประวัติศาสตร์...">
+        </div>
+
+        <div id="subjects-hub-grid" class="subjects-hub-scrollbox">
+          <!-- Rendered dynamically by ExamApp.renderSubjectsHubTab() -->
+        </div>
+      </section>
+    </div>
 
     <!-- ================= TAB 1: QUIZ / EXAM ================= -->
     <div id="tab-view-quiz">
@@ -16576,6 +16771,7 @@ class ExamApp {
     this.screenResult = document.getElementById('screen-result');
 
     // Tab Views
+    this.tabViewSubjects = document.getElementById('tab-view-subjects');
     this.tabViewQuiz = document.getElementById('tab-view-quiz');
     this.tabViewFlashcards = document.getElementById('tab-view-flashcards');
     this.tabViewLearn = document.getElementById('tab-view-learn');
@@ -17216,6 +17412,7 @@ class ExamApp {
       btn.classList.toggle('active', btn.dataset.tab === tab || (tab === 'learn' && btn.dataset.tab === 'cheatsheet'));
     });
 
+    if (this.tabViewSubjects) this.tabViewSubjects.style.display = tab === 'subjects' ? 'block' : 'none';
     this.tabViewQuiz.style.display = tab === 'quiz' ? 'block' : 'none';
     this.tabViewFlashcards.style.display = tab === 'flashcards' ? 'block' : 'none';
     if (this.tabViewLearn) this.tabViewLearn.style.display = (tab === 'learn' || tab === 'cheatsheet') ? 'block' : 'none';
@@ -17226,7 +17423,9 @@ class ExamApp {
     this.upperStatsBar.style.display = inQuiz ? 'block' : 'none';
     document.body.classList.toggle('in-active-quiz', inQuiz);
 
-    if (tab === 'flashcards') {
+    if (tab === 'subjects') {
+      this.renderSubjectsHubTab();
+    } else if (tab === 'flashcards') {
       this.renderFlashcard();
     }
 
@@ -18749,6 +18948,110 @@ class ExamApp {
 
     // Initial render
     this.renderSubjectUI();
+
+    const hubSearch = document.getElementById('subjects-hub-search-input');
+    if (hubSearch) {
+      hubSearch.addEventListener('input', () => this.renderSubjectsHubTab());
+    }
+  }
+
+  renderSubjectsHubTab() {
+    const grid = document.getElementById('subjects-hub-grid');
+    const countEl = document.getElementById('subjects-hub-count');
+    if (!grid) return;
+
+    const query = (document.getElementById('subjects-hub-search-input')?.value || '').toLowerCase().trim();
+    const subjectsList = Object.values(this.subjectsData);
+    if (countEl) countEl.textContent = `${subjectsList.length} วิชา`;
+
+    let stats = {};
+    let wrongBank = {};
+    try {
+      stats = JSON.parse(localStorage.getItem('rywreviewer_stats') || '{}');
+      wrongBank = JSON.parse(localStorage.getItem('rywreviewer_wrong_bank') || '{}');
+    } catch (e) {}
+
+    const filtered = subjectsList.filter(sub => {
+      if (!query) return true;
+      return (sub.name || '').toLowerCase().includes(query) ||
+        (sub.shortName || '').toLowerCase().includes(query) ||
+        (sub.desc || '').toLowerCase().includes(query);
+    });
+
+    const cardsHtml = filtered.map(sub => {
+      const isActive = sub.id === this.currentSubject;
+      const isPassed = sub.id === 'thurakid' || sub.id === 'history';
+      const qs = sub.questions || [];
+      const total = qs.length;
+      let mastered = 0;
+      qs.forEach(q => {
+        if (stats[q.id] && stats[q.id].correct > 0 && !wrongBank[q.id]) mastered++;
+      });
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const lessonCount = Math.max(1, (sub.lessons || []).length - 1);
+      const badgeHtml = isPassed
+        ? `<span class="status-badge-passed">✓ สอบแล้ว</span>`
+        : `<span class="status-badge-upcoming">🔥 เตรียมสอบ</span>`;
+
+      return `
+        <div class="subject-hub-card ${isActive ? 'active' : ''}" data-subject="${sub.id}" role="button" tabindex="0">
+          <div>
+            <div class="subject-hub-card-top">
+              <span class="subject-hub-icon ${isPassed ? 'passed-icon' : ''}">${sub.icon || '📘'}</span>
+              ${badgeHtml}
+            </div>
+            <div class="subject-hub-title" style="margin-top: 0.4rem;">${sub.shortName || sub.name}</div>
+            <div class="subject-hub-meta">${total} ข้อ • ${lessonCount} บท • แม่นยำ ${pct}%</div>
+          </div>
+          <div class="subject-hub-actions">
+            <button type="button" class="subject-hub-chip hub-go-quiz" data-subject="${sub.id}">📝 ทำข้อสอบ</button>
+            <button type="button" class="subject-hub-chip hub-go-learn" data-subject="${sub.id}">📖 อ่านสรุป</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const addCardHtml = `
+      <div class="subject-hub-card subject-hub-add-card" id="hub-btn-add-subject" role="button" tabindex="0">
+        <span style="font-size: 1.8rem;">➕</span>
+        <div class="subject-hub-title">เพิ่มวิชา / บทเรียน</div>
+        <div class="subject-hub-meta">ขยายคลังข้อสอบเพิ่มได้ทันที</div>
+      </div>
+    `;
+
+    grid.innerHTML = cardsHtml + addCardHtml;
+
+    grid.querySelectorAll('.subject-hub-card[data-subject]').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.hub-go-learn') || e.target.closest('.hub-go-quiz')) return;
+        this.switchSubject(card.dataset.subject);
+        this.switchTab('quiz');
+      });
+    });
+
+    grid.querySelectorAll('.hub-go-quiz').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.switchSubject(btn.dataset.subject);
+        this.switchTab('quiz');
+      });
+    });
+
+    grid.querySelectorAll('.hub-go-learn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.switchSubject(btn.dataset.subject);
+        this.switchTab('learn');
+      });
+    });
+
+    const addCard = grid.querySelector('.subject-hub-add-card');
+    if (addCard) {
+      addCard.addEventListener('click', () => {
+        const modalExpand = document.getElementById('expand-subject-modal');
+        if (modalExpand) modalExpand.style.display = 'flex';
+      });
+    }
   }
 
   renderSubjectUI() {
@@ -18875,9 +19178,10 @@ class ExamApp {
     // Re-filter Search Bank
     this.filterSearchBank();
 
-    // Update Weak Spot and Subject Mastery UI
+    // Update Weak Spot, Subject Mastery UI, and Subjects Hub Tab
     this.updateWeakSpotUI();
     this.updateSubjectMasteryUI();
+    this.renderSubjectsHubTab();
   }
 
   renderLessonPills() {
@@ -19415,6 +19719,10 @@ document.addEventListener('DOMContentLoaded', () => {
        MODERN MOBILE BOTTOM NAVIGATION BAR (Thumb-friendly for Phones <= 640px)
        ========================================================================== -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+    <button class="mobile-nav-btn" data-tab="subjects" type="button" onclick="window.examApp?.switchTab('subjects')" title="เลือกวิชา">
+      <span class="mobile-nav-icon">📚</span>
+      <span class="mobile-nav-label">วิชา</span>
+    </button>
     <button class="mobile-nav-btn active" data-tab="quiz" type="button" onclick="window.examApp?.switchTab('quiz')" title="ทำแบบทดสอบ">
       <span class="mobile-nav-icon">📝</span>
       <span class="mobile-nav-label">ทำข้อสอบ</span>

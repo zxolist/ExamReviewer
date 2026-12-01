@@ -135,6 +135,7 @@ class ExamApp {
     this.screenResult = document.getElementById('screen-result');
 
     // Tab Views
+    this.tabViewSubjects = document.getElementById('tab-view-subjects');
     this.tabViewQuiz = document.getElementById('tab-view-quiz');
     this.tabViewFlashcards = document.getElementById('tab-view-flashcards');
     this.tabViewLearn = document.getElementById('tab-view-learn');
@@ -775,6 +776,7 @@ class ExamApp {
       btn.classList.toggle('active', btn.dataset.tab === tab || (tab === 'learn' && btn.dataset.tab === 'cheatsheet'));
     });
 
+    if (this.tabViewSubjects) this.tabViewSubjects.style.display = tab === 'subjects' ? 'block' : 'none';
     this.tabViewQuiz.style.display = tab === 'quiz' ? 'block' : 'none';
     this.tabViewFlashcards.style.display = tab === 'flashcards' ? 'block' : 'none';
     if (this.tabViewLearn) this.tabViewLearn.style.display = (tab === 'learn' || tab === 'cheatsheet') ? 'block' : 'none';
@@ -785,7 +787,9 @@ class ExamApp {
     this.upperStatsBar.style.display = inQuiz ? 'block' : 'none';
     document.body.classList.toggle('in-active-quiz', inQuiz);
 
-    if (tab === 'flashcards') {
+    if (tab === 'subjects') {
+      this.renderSubjectsHubTab();
+    } else if (tab === 'flashcards') {
       this.renderFlashcard();
     }
 
@@ -2308,6 +2312,110 @@ class ExamApp {
 
     // Initial render
     this.renderSubjectUI();
+
+    const hubSearch = document.getElementById('subjects-hub-search-input');
+    if (hubSearch) {
+      hubSearch.addEventListener('input', () => this.renderSubjectsHubTab());
+    }
+  }
+
+  renderSubjectsHubTab() {
+    const grid = document.getElementById('subjects-hub-grid');
+    const countEl = document.getElementById('subjects-hub-count');
+    if (!grid) return;
+
+    const query = (document.getElementById('subjects-hub-search-input')?.value || '').toLowerCase().trim();
+    const subjectsList = Object.values(this.subjectsData);
+    if (countEl) countEl.textContent = `${subjectsList.length} วิชา`;
+
+    let stats = {};
+    let wrongBank = {};
+    try {
+      stats = JSON.parse(localStorage.getItem('rywreviewer_stats') || '{}');
+      wrongBank = JSON.parse(localStorage.getItem('rywreviewer_wrong_bank') || '{}');
+    } catch (e) {}
+
+    const filtered = subjectsList.filter(sub => {
+      if (!query) return true;
+      return (sub.name || '').toLowerCase().includes(query) ||
+        (sub.shortName || '').toLowerCase().includes(query) ||
+        (sub.desc || '').toLowerCase().includes(query);
+    });
+
+    const cardsHtml = filtered.map(sub => {
+      const isActive = sub.id === this.currentSubject;
+      const isPassed = sub.id === 'thurakid' || sub.id === 'history';
+      const qs = sub.questions || [];
+      const total = qs.length;
+      let mastered = 0;
+      qs.forEach(q => {
+        if (stats[q.id] && stats[q.id].correct > 0 && !wrongBank[q.id]) mastered++;
+      });
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const lessonCount = Math.max(1, (sub.lessons || []).length - 1);
+      const badgeHtml = isPassed
+        ? `<span class="status-badge-passed">✓ สอบแล้ว</span>`
+        : `<span class="status-badge-upcoming">🔥 เตรียมสอบ</span>`;
+
+      return `
+        <div class="subject-hub-card ${isActive ? 'active' : ''}" data-subject="${sub.id}" role="button" tabindex="0">
+          <div>
+            <div class="subject-hub-card-top">
+              <span class="subject-hub-icon ${isPassed ? 'passed-icon' : ''}">${sub.icon || '📘'}</span>
+              ${badgeHtml}
+            </div>
+            <div class="subject-hub-title" style="margin-top: 0.4rem;">${sub.shortName || sub.name}</div>
+            <div class="subject-hub-meta">${total} ข้อ • ${lessonCount} บท • แม่นยำ ${pct}%</div>
+          </div>
+          <div class="subject-hub-actions">
+            <button type="button" class="subject-hub-chip hub-go-quiz" data-subject="${sub.id}">📝 ทำข้อสอบ</button>
+            <button type="button" class="subject-hub-chip hub-go-learn" data-subject="${sub.id}">📖 อ่านสรุป</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const addCardHtml = `
+      <div class="subject-hub-card subject-hub-add-card" id="hub-btn-add-subject" role="button" tabindex="0">
+        <span style="font-size: 1.8rem;">➕</span>
+        <div class="subject-hub-title">เพิ่มวิชา / บทเรียน</div>
+        <div class="subject-hub-meta">ขยายคลังข้อสอบเพิ่มได้ทันที</div>
+      </div>
+    `;
+
+    grid.innerHTML = cardsHtml + addCardHtml;
+
+    grid.querySelectorAll('.subject-hub-card[data-subject]').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.hub-go-learn') || e.target.closest('.hub-go-quiz')) return;
+        this.switchSubject(card.dataset.subject);
+        this.switchTab('quiz');
+      });
+    });
+
+    grid.querySelectorAll('.hub-go-quiz').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.switchSubject(btn.dataset.subject);
+        this.switchTab('quiz');
+      });
+    });
+
+    grid.querySelectorAll('.hub-go-learn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.switchSubject(btn.dataset.subject);
+        this.switchTab('learn');
+      });
+    });
+
+    const addCard = grid.querySelector('.subject-hub-add-card');
+    if (addCard) {
+      addCard.addEventListener('click', () => {
+        const modalExpand = document.getElementById('expand-subject-modal');
+        if (modalExpand) modalExpand.style.display = 'flex';
+      });
+    }
   }
 
   renderSubjectUI() {
@@ -2434,9 +2542,10 @@ class ExamApp {
     // Re-filter Search Bank
     this.filterSearchBank();
 
-    // Update Weak Spot and Subject Mastery UI
+    // Update Weak Spot, Subject Mastery UI, and Subjects Hub Tab
     this.updateWeakSpotUI();
     this.updateSubjectMasteryUI();
+    this.renderSubjectsHubTab();
   }
 
   renderLessonPills() {

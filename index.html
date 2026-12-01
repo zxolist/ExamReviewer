@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=20261201_16">
+  <link rel="stylesheet" href="style.css?v=20261201_17">
   <!-- Critical CSS for Subject Selector and Device Mode (Bypasses any CDN cache) -->
   <style>
     .subject-bar-wrapper {
@@ -184,6 +184,9 @@
 
       <!-- Navigation Tabs -->
       <nav class="nav-tabs">
+        <button class="nav-tab-btn" data-tab="subjects">
+          <span>📚</span> <span>เลือกวิชา</span>
+        </button>
         <button class="nav-tab-btn active" data-tab="quiz">
           <span>📝</span> <span>ทำข้อสอบ</span>
         </button>
@@ -317,6 +320,30 @@
 
   <!-- Main Container -->
   <main class="app-main">
+
+    <!-- ================= TAB 0: SUBJECTS HUB (เลือกวิชาง่าย 2 คอลัมน์ เลื่อนลงได้) ================= -->
+    <div id="tab-view-subjects" style="display: none;">
+      <section class="glass-card">
+        <div class="subjects-hub-header">
+          <div>
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.25rem;">📚 เลือกวิชาที่ต้องการติว</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">
+              เลือกวิชาแบบตาราง 2 คอลัมน์ (เลื่อนขึ้น-ลงด้านขวา) เพื่อสลับไปทำข้อสอบหรืออ่านสรุปทันที
+            </p>
+          </div>
+          <span id="subjects-hub-count" class="badge" style="background: rgba(99, 102, 241, 0.14); color: var(--primary); font-weight: 800;">3 วิชา</span>
+        </div>
+
+        <div class="subjects-hub-search">
+          <span>🔍</span>
+          <input type="text" id="subjects-hub-search-input" placeholder="ค้นหาชื่อวิชา เช่น ชีวะ, ธุรกิจ, ประวัติศาสตร์...">
+        </div>
+
+        <div id="subjects-hub-grid" class="subjects-hub-scrollbox">
+          <!-- Rendered dynamically by ExamApp.renderSubjectsHubTab() -->
+        </div>
+      </section>
+    </div>
 
     <!-- ================= TAB 1: QUIZ / EXAM ================= -->
     <div id="tab-view-quiz">
@@ -2441,8 +2468,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="questions_data.js?v=20261201_16"></script>
-  <script src="app.js?v=20261201_16"></script>
+  <script src="questions_data.js?v=20261201_17"></script>
+  <script src="app.js?v=20261201_17"></script>
   <!-- ================= EXPAND SUBJECT / LESSON MODAL ================= -->
   <div id="expand-subject-modal" class="wizard-modal-backdrop" style="display: none;">
     <div class="wizard-card" style="max-width: 540px;">
@@ -2484,6 +2511,10 @@
        MODERN MOBILE BOTTOM NAVIGATION BAR (Thumb-friendly for Phones <= 640px)
        ========================================================================== -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+    <button class="mobile-nav-btn" data-tab="subjects" type="button" onclick="window.examApp?.switchTab('subjects')" title="เลือกวิชา">
+      <span class="mobile-nav-icon">📚</span>
+      <span class="mobile-nav-label">วิชา</span>
+    </button>
     <button class="mobile-nav-btn active" data-tab="quiz" type="button" onclick="window.examApp?.switchTab('quiz')" title="ทำแบบทดสอบ">
       <span class="mobile-nav-icon">📝</span>
       <span class="mobile-nav-label">ทำข้อสอบ</span>
