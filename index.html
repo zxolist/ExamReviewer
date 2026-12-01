@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=20261201_17">
+  <link rel="stylesheet" href="style.css?v=20261201_18">
   <!-- Critical CSS for Subject Selector and Device Mode (Bypasses any CDN cache) -->
   <style>
     .subject-bar-wrapper {
@@ -65,14 +65,14 @@
       appearance: none !important;
       display: inline-flex !important;
       align-items: center !important;
-      gap: 0.45rem !important;
-      padding: 0.48rem 0.95rem !important;
+      gap: 0.35rem !important;
+      padding: 0.38rem 0.72rem !important;
       border-radius: 999px !important;
       background: var(--card-bg, #ffffff) !important;
       border: 1.5px solid var(--card-border, #e2e8f0) !important;
       color: var(--text-main, #0f172a) !important;
       font-family: inherit !important;
-      font-size: 0.86rem !important;
+      font-size: 0.81rem !important;
       font-weight: 600 !important;
       cursor: pointer !important;
       white-space: nowrap !important;
@@ -184,20 +184,20 @@
 
       <!-- Navigation Tabs -->
       <nav class="nav-tabs">
-        <button class="nav-tab-btn" data-tab="subjects">
-          <span>📚</span> <span>เลือกวิชา</span>
+        <button class="nav-tab-btn" data-tab="subjects" title="เลือกวิชา">
+          <span>📚</span> <span>วิชา</span>
         </button>
-        <button class="nav-tab-btn active" data-tab="quiz">
-          <span>📝</span> <span>ทำข้อสอบ</span>
+        <button class="nav-tab-btn active" data-tab="quiz" title="ทำแบบทดสอบ">
+          <span>📝</span> <span>ข้อสอบ</span>
         </button>
-        <button class="nav-tab-btn" data-tab="learn">
-          <span>📖</span> <span>สรุปก่อนสอบ</span>
+        <button class="nav-tab-btn" data-tab="learn" title="อ่านสรุปก่อนสอบ">
+          <span>📖</span> <span>สรุป</span>
         </button>
-        <button class="nav-tab-btn" data-tab="flashcards">
+        <button class="nav-tab-btn" data-tab="flashcards" title="ทบทวนแฟลชการ์ด">
           <span>🗂️</span> <span>แฟลชการ์ด</span>
         </button>
-        <button class="nav-tab-btn" data-tab="search">
-          <span>🔍</span> <span>ค้นข้อสอบ</span>
+        <button class="nav-tab-btn" data-tab="search" title="ค้นหาคลังข้อสอบ">
+          <span>🔍</span> <span>ค้นหา</span>
         </button>
       </nav>
 
@@ -2468,8 +2468,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="questions_data.js?v=20261201_17"></script>
-  <script src="app.js?v=20261201_17"></script>
+  <script src="questions_data.js?v=20261201_18"></script>
+  <script src="app.js?v=20261201_18"></script>
   <!-- ================= EXPAND SUBJECT / LESSON MODAL ================= -->
   <div id="expand-subject-modal" class="wizard-modal-backdrop" style="display: none;">
     <div class="wizard-card" style="max-width: 540px;">

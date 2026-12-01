@@ -2325,7 +2325,14 @@ class ExamApp {
     if (!grid) return;
 
     const query = (document.getElementById('subjects-hub-search-input')?.value || '').toLowerCase().trim();
-    const subjectsList = Object.values(this.subjectsData);
+    const rawList = Object.values(this.subjectsData);
+    // Put upcoming/untested subjects first (biology -> thurakid -> history -> custom)
+    const priorityOrder = { biology: 0, thurakid: 1, history: 2 };
+    const subjectsList = [...rawList].sort((a, b) => {
+      const pa = priorityOrder[a.id] ?? 99;
+      const pb = priorityOrder[b.id] ?? 99;
+      return pa - pb;
+    });
     if (countEl) countEl.textContent = `${subjectsList.length} วิชา`;
 
     let stats = {};
