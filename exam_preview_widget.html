@@ -1913,10 +1913,10 @@ input:checked + .slider:before {
   }
 
   .cute-mascot-badge {
-    width: 72px;
-    height: 72px;
-    font-size: 2.25rem;
-    margin-top: -55px;
+    width: 68px;
+    height: 68px;
+    font-size: 2.1rem;
+    margin: 0 auto 0.75rem auto;
   }
 
   .cute-modal-title {
@@ -3280,6 +3280,19 @@ body.pc-ui .app-main {
     white-space: nowrap !important;
     flex-shrink: 0 !important;
   }
+  .upper-stats-bar .upper-action-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.25rem !important;
+    flex-wrap: wrap;
+  }
+  .upper-stats-bar .btn-home-nav,
+  .upper-stats-bar .btn-exit,
+  .upper-stats-bar #btn-palette-toggle,
+  .upper-stats-bar .timer-box {
+    font-size: 0.72rem !important;
+    padding: 0.24rem 0.42rem !important;
+  }
   #btn-exit-tool {
     display: none !important;
   }
@@ -3812,7 +3825,7 @@ body.pc-ui .app-main {
       </div>
 
       <!-- Home, Timer, Question Palette & Exit Button -->
-      <div style="display: flex; align-items: center; gap: 0.45rem;">
+      <div class="upper-action-group" style="display: flex; align-items: center; gap: 0.45rem;">
         <button id="btn-upper-home" class="btn-home-nav" title="กลับสู่หน้าแรก (Home)">
           <img src="logo.svg" alt="Home" class="upper-home-icon">
           <span>🏠 หน้าแรก</span>
