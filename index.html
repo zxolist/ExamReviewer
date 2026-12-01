@@ -14,12 +14,12 @@
   <meta property="og:image" content="ui_mockup_quiz.svg">
   <meta name="theme-color" content="#4f46e5">
 
-  <!-- Optimized Google Fonts Loading -->
+  <!-- Optimized Google Fonts Loading (Ultra-crisp Thai readability) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=20261201_18">
+  <link rel="stylesheet" href="style.css?v=20261201_19">
   <!-- Critical CSS for Subject Selector and Device Mode (Bypasses any CDN cache) -->
   <style>
     .subject-bar-wrapper {
@@ -615,6 +615,11 @@
         <!-- Question Text -->
         <div id="question-text" class="question-text">
           กำลังโหลดข้อสอบ...
+        </div>
+
+        <!-- Dynamic Exam Diagram / Picture Container (for Picture + Blank questions) -->
+        <div id="question-diagram" class="question-diagram-box" style="display: none;">
+          <!-- Rendered dynamically by ExamApp.renderBioDiagram() -->
         </div>
 
         <!-- Choices Grid -->
@@ -1634,6 +1639,8 @@
                 </table>
               </div>
 
+              <div class="bio-summary-diagram" data-diagram="swallowing"></div>
+
               <div class="learn-grid-2">
                 <div class="learn-box-internal">
                   <div class="learn-factor-title">🧪 การย่อยเชิงเคมีในปาก</div>
@@ -1664,6 +1671,8 @@
               <div class="learn-def-box" style="border-left-color: #f59e0b;">
                 <strong>📍 โครงสร้างกระเพาะอาหาร:</strong> อยู่ในช่องท้องด้านซ้ายใต้กะบังลม ผนังกล้ามเนื้อหนาและยืดหยุ่นดี มีกล้ามเนื้อเรียบ <strong>3 ชั้น</strong> (<em>Longitudinal, Circular, Oblique muscle layer</em>) ด้านในมีรอยพับเรียกว่า <span class="bio-keyterm">Rugae</span> (ช่วยขยายและบดคลุกเคล้า) มี 4 ส่วนหลัก: <em>Cardia → Fundus → Body → Pylorus (Pyloric antrum / canal)</em> คั่นด้วยหูรูดบน (<em>Esophageal sphincter</em>) และหูรูดล่างต่อดูโอดินัม (<span class="bio-keyterm">Pyloric sphincter</span>)
               </div>
+
+              <div class="bio-summary-diagram" data-diagram="stomach"></div>
 
               <h4 class="learn-section-subtitle">🔬 2.1 เซลล์เยื่อบุผิวของกระเพาะอาหาร 4 ชนิด (Gastric gland — ออกสอบเติมคำบ่อย!)</h4>
               <div class="learn-table-responsive">
@@ -1726,6 +1735,8 @@
             <div class="learn-chapter-card" data-ch="bio_ch3">
               <span class="learn-chapter-badge" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">🧬 บทที่ 3</span>
               <h3 class="learn-chapter-title">การย่อยในลำไส้เล็ก ตับ ถุงน้ำดี และตับอ่อน</h3>
+
+              <div class="bio-summary-diagram" data-diagram="small_intestine"></div>
 
               <div class="learn-grid-2">
                 <div class="learn-box-internal">
@@ -1852,6 +1863,7 @@
               </div>
 
               <h4 class="learn-section-subtitle">🖐️ 4.2 โครงสร้างเพิ่มพื้นที่ผิวคล้ายนิ้วมือ: วิลลัส (Villus) &amp; ไมโครวิลลัส (Microvillus)</h4>
+              <div class="bio-summary-diagram" data-diagram="villus"></div>
               <div class="learn-def-box" style="border-left-color: #ec4899;">
                 • <strong><span class="bio-keyterm">วิลลัส (Villus / พหูพจน์ Villi)</span>:</strong> ผนังด้านในลำไส้เล็กเป็นเซลล์บุผิวชั้นเดียว มีส่วนยื่นเล็กๆ <strong>คล้ายนิ้วมือจำนวนมาก</strong> มีความหนาแน่นประมาณ <strong>20–40 หน่วยต่อ 1 ตร.มม.</strong> ทำให้มีพื้นที่ผิวรวมประมาณ <strong>200–300 ตร.ม.</strong><br>
                 • ภายในวิลลัสแต่ละอันประกอบด้วย: <strong>1) หลอดเลือดฝอย (Blood capillaries)</strong> และ <strong>2) หลอดน้ำเหลืองฝอย (<span class="bio-keyterm">Lacteal</span>)</strong><br>
@@ -1878,6 +1890,7 @@
               </div>
 
               <h4 class="learn-section-subtitle">🚽 4.4 ลำไส้ใหญ่ (Large Intestine), การถ่ายอุจจาระ &amp; ไมโครไบโอม</h4>
+              <div class="bio-summary-diagram" data-diagram="large_intestine"></div>
               <div class="learn-def-box">
                 • กากอาหาร + ธาตุอาหารบางส่วน + น้ำ + วิตามินที่เหลือจากลำไส้เล็ก ผ่าน <strong>หูรูด (<span class="bio-keyterm">ileocecal valve</span>)</strong> เข้าลำไส้ใหญ่ (มนุษย์ยาว ~ <strong>1.5 เมตร</strong>)<br>
                 • <strong>3 ส่วนของลำไส้ใหญ่:</strong><br>
@@ -1900,6 +1913,8 @@
               <div class="learn-def-box" style="border-left-color: #0ea5e9;">
                 <strong>❓ ทำไมสิ่งมีชีวิตต้องกินอาหาร:</strong> 1) เพื่อให้ได้พลังงาน (ATP) 2) ได้อินทรีย์สารสังเคราะห์ส่วนประกอบร่างกาย 3) ได้สารอาหารจำเป็นที่สังเคราะห์เองไม่ได้ 4 กลุ่ม ได้แก่ <span class="bio-keyterm">Essential amino acids, Essential fatty acids, Vitamins (coenzyme), Minerals (cofactor)</span>
               </div>
+
+              <div class="bio-summary-diagram" data-diagram="invertebrates"></div>
 
               <div class="learn-table-responsive">
                 <table class="learn-table">
@@ -2011,6 +2026,7 @@
               </div>
 
               <h4 class="learn-section-subtitle">🐮 6.2 สัตว์เคี้ยวเอื้อง (วัว, ควาย, แพะ, แกะ) — กระเพาะ 4 ห้อง (ออกสอบ 100%!)</h4>
+              <div class="bio-summary-diagram" data-diagram="ruminant"></div>
               <div class="learn-step-flow" style="border-color: rgba(139, 92, 246, 0.35); background: rgba(139, 92, 246, 0.06);">
                 <span class="learn-flow-node">1. <strong>Rumen (ผ้าขี้ริ้ว)</strong> → หมักจุลินทรีย์ / เป็นก้อน Cud</span>
                 <span class="learn-flow-arrow">→</span>
@@ -2468,8 +2484,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="questions_data.js?v=20261201_18"></script>
-  <script src="app.js?v=20261201_18"></script>
+  <script src="questions_data.js?v=20261201_19"></script>
+  <script src="app.js?v=20261201_19"></script>
   <!-- ================= EXPAND SUBJECT / LESSON MODAL ================= -->
   <div id="expand-subject-modal" class="wizard-modal-backdrop" style="display: none;">
     <div class="wizard-card" style="max-width: 540px;">

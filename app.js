@@ -191,6 +191,7 @@ class ExamApp {
     this.btnSpeak = document.getElementById('btn-speak');
     this.btnFiftyFifty = document.getElementById('btn-fifty-fifty');
     this.questionTextEl = document.getElementById('question-text');
+    this.questionDiagramEl = document.getElementById('question-diagram');
     this.choicesContainer = document.getElementById('choices-container');
     this.explanationBox = document.getElementById('explanation-box');
     this.explanationHeaderTitle = document.getElementById('explanation-header-title');
@@ -1108,8 +1109,21 @@ class ExamApp {
       this.btnFiftyFifty.style.display = 'none';
     }
 
-    // Question Text
-    this.questionTextEl.textContent = `${this.currentIndex + 1}. ${q.question}`;
+    // Question Text + Diagram
+    this.questionTextEl.innerHTML = `${this.currentIndex + 1}. ${this.formatQuestionStem(q.question, answered ? q.answerText : null)}`;
+    if (this.questionDiagramEl) {
+      if (q.diagram && q.diagram.kind) {
+        this.questionDiagramEl.style.display = 'block';
+        this.questionDiagramEl.innerHTML = this.renderBioDiagram(
+          q.diagram.kind,
+          q.diagram.target || null,
+          answered ? (q.answerText || null) : null
+        );
+      } else {
+        this.questionDiagramEl.style.display = 'none';
+        this.questionDiagramEl.innerHTML = '';
+      }
+    }
 
     // Render Choices or Fill-in-the-blank Input
     this.choicesContainer.innerHTML = '';
@@ -1861,7 +1875,8 @@ class ExamApp {
           <span style="font-size:0.85rem; font-weight:700; color:var(--text-muted);">${q.category}</span>
           ${statusBadge}
         </div>
-        <div style="font-weight:700; margin-bottom:0.75rem; font-size:1.05rem; line-height:1.5;">ข้อที่ ${q.id}. ${q.question}</div>
+        <div style="font-weight:700; margin-bottom:0.75rem; font-size:1.05rem; line-height:1.5;">ข้อที่ ${q.id}. ${this.formatQuestionStem(q.question, q.type === 'fill' ? q.answerText : null)}</div>
+        ${q.diagram && q.diagram.kind ? `<div style="margin:0.5rem 0 0.75rem;">${this.renderBioDiagram(q.diagram.kind, q.diagram.target || null, q.answerText || null)}</div>` : ''}
         <div style="margin-left: 0.5rem; margin-bottom: 0.75rem;">
           ${choicesHtml}
         </div>
@@ -2030,7 +2045,9 @@ class ExamApp {
 
     this.flashcardCategory.textContent = q.category;
     this.flashcardDifficulty.textContent = q.difficulty_label;
-    this.flashcardQuestion.textContent = q.question;
+    this.flashcardQuestion.innerHTML = this.formatQuestionStem(q.question) + (q.diagram && q.diagram.kind
+      ? `<div style="margin-top:0.85rem;">${this.renderBioDiagram(q.diagram.kind, q.diagram.target || null, null)}</div>`
+      : '');
     this.flashcardAnswer.textContent = q.type === 'fill'
       ? `✍️ เติมคำ: ${q.answerText}`
       : `${q.answer_letter}. ${q.choices[q.answer]}`;
@@ -2117,7 +2134,8 @@ class ExamApp {
           <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">${q.category}</span>
           <span class="badge badge-${q.difficulty}">${q.difficulty_label}</span>
         </div>
-        <div style="font-weight:700; font-size:1rem; margin-bottom:0.5rem;">ข้อที่ ${idx + 1}. ${q.question}</div>
+        <div style="font-weight:700; font-size:1rem; margin-bottom:0.5rem;">ข้อที่ ${idx + 1}. ${this.formatQuestionStem(q.question, q.type === 'fill' ? q.answerText : null)}</div>
+        ${q.diagram && q.diagram.kind ? `<div style="margin:0.45rem 0 0.65rem;">${this.renderBioDiagram(q.diagram.kind, q.diagram.target || null, q.answerText || null)}</div>` : ''}
         <div style="background:rgba(16,185,129,0.1); color:#059669; padding:0.5rem 0.75rem; border-radius:8px; font-weight:700; font-size:0.95rem; margin-bottom:0.4rem;">
           ${q.type === 'fill' ? `✓ เติมคำ: ${q.answerText}` : `✓ เฉลย: ${q.answer_letter}. ${q.choices[q.answer]}`}
         </div>
@@ -2619,6 +2637,7 @@ class ExamApp {
         });
       }
       this.filterLearnChapter('all');
+      this.renderSummaryDiagrams();
     } else if (this.currentSubject === 'history') {
       if (learnThurakid) learnThurakid.style.display = 'none';
       if (learnBiology) learnBiology.style.display = 'none';
@@ -3006,6 +3025,280 @@ class ExamApp {
     if (btnCards) btnCards.classList.toggle('active', mode === 'cards');
     if (btnTable) btnTable.classList.toggle('active', mode === 'table');
     try { this.playSound('click'); } catch (e) {}
+  }
+
+  escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  formatQuestionStem(text, answerReveal = null) {
+    const safe = this.escapeHtml(text || '');
+    const slotHtml = answerReveal
+      ? `<span class="inline-blank-slot filled">${this.escapeHtml(answerReveal)}</span>`
+      : `<span class="inline-blank-slot" aria-label="ช่องว่างเติมคำ">________</span>`;
+    return safe.replace(/\[?_{3,}\]?/g, slotHtml);
+  }
+
+  renderSummaryDiagrams() {
+    const boxes = document.querySelectorAll('#learn-content-biology .bio-summary-diagram[data-diagram]');
+    boxes.forEach((box) => {
+      const kind = box.getAttribute('data-diagram');
+      if (!kind) return;
+      box.innerHTML = this.renderBioDiagram(kind, null, null);
+    });
+  }
+
+  renderBioDiagram(kind, target = null, revealedText = null) {
+    const labelTag = (x, y, key, text, width = 152, align = 'middle') => {
+      const isTarget = target && key === target;
+      const isSolved = Boolean(isTarget && revealedText);
+      const disp = isTarget
+        ? (isSolved ? `✓ ${revealedText}` : '? ช่องว่างเติมคำ')
+        : text;
+      const rx = align === 'start' ? x : align === 'end' ? x - width : x - width / 2;
+      const tx = align === 'start' ? x + 8 : align === 'end' ? x - 8 : x;
+      const fill = isSolved
+        ? '#065f46'
+        : isTarget
+          ? '#78350f'
+          : '#1e293b';
+      const stroke = isSolved
+        ? '#34d399'
+        : isTarget
+          ? '#fbbf24'
+          : '#475569';
+      const textFill = isSolved
+        ? '#ecfdf5'
+        : isTarget
+          ? '#fef3c7'
+          : '#f1f5f9';
+      const dash = isTarget && !isSolved ? ' stroke-dasharray="5 3"' : '';
+      return `
+        <g>
+          <rect x="${rx}" y="${y - 14}" width="${width}" height="28" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget ? 2.2 : 1.3}"${dash}/>
+          <text x="${tx}" y="${y + 4}" text-anchor="${align}" fill="${textFill}" font-size="12.5" font-weight="${isTarget ? '700' : '600'}" font-family="'Noto Sans Thai', sans-serif">${this.escapeHtml(disp)}</text>
+        </g>`;
+    };
+
+    const callout = (x1, y1, x2, y2, active = false) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${active ? '#fbbf24' : '#64748b'}" stroke-width="${active ? 2.2 : 1.4}" stroke-dasharray="${active ? '4 2' : 'none'}"/>
+       <circle cx="${x1}" cy="${y1}" r="${active ? 4.5 : 3.2}" fill="${active ? '#fbbf24' : '#94a3b8'}"/>`;
+
+    let title = '';
+    let caption = '';
+    let svgBody = '';
+
+    if (kind === 'swallowing') {
+      title = 'แผนภาพช่องปาก ต่อมน้ำลาย 3 คู่ และกลไกการกลืน';
+      caption = target ? 'สังเกตตำแหน่งลูกศรสีเหลืองแล้วเติมคำตอบให้ถูกต้อง' : 'ต่อมน้ำลาย 3 คู่สร้าง Amylase + กลไกการกลืนปิดทางเดินหายใจ';
+      svgBody = `
+        <rect x="0" y="0" width="640" height="290" rx="14" fill="#0f172a"/>
+        <!-- Head / Oral / Pharynx silhouette -->
+        <path d="M180,55 C230,38 320,42 355,82 L370,130 L345,175 L350,265 L265,265 L260,185 L210,178 C185,174 175,152 178,132 L162,126 L180,104 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <!-- Nasal cavity -->
+        <path d="M182,88 Q245,78 292,102" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+        <!-- Oral cavity + Tongue -->
+        <path d="M182,124 Q245,112 288,132" fill="none" stroke="#f472b6" stroke-width="3"/>
+        <path d="M192,150 Q238,132 276,158 L250,170 L198,166 Z" fill="#fb7185" opacity="0.75"/>
+        <!-- Uvula -->
+        <path d="M286,112 Q295,128 286,138" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+        <!-- Epiglottis -->
+        <path d="M294,174 Q314,162 325,182" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+        <!-- Trachea (front) vs Esophagus (back) -->
+        <rect x="278" y="192" width="22" height="72" rx="4" fill="#334155" stroke="#60a5fa" stroke-width="1.5"/>
+        <rect x="312" y="180" width="24" height="84" rx="4" fill="#4c1d95" opacity="0.65" stroke="#c084fc" stroke-width="1.8"/>
+        <text x="289" y="242" text-anchor="middle" fill="#93c5fd" font-size="10.5" font-family="'Noto Sans Thai', sans-serif">หลอดลม</text>
+        <!-- 3 Salivary Glands -->
+        <ellipse cx="328" cy="112" rx="20" ry="15" fill="#fbbf24" opacity="0.85" stroke="#fde68a"/>
+        <ellipse cx="222" cy="166" rx="14" ry="8" fill="#34d399" opacity="0.85" stroke="#a7f3d0"/>
+        <ellipse cx="268" cy="184" rx="16" ry="10" fill="#a78bfa" opacity="0.85" stroke="#ddd6fe"/>
+        ${callout(342, 108, 405, 58, target === 'parotid')}
+        ${callout(290, 128, 405, 114, target === 'uvula')}
+        ${callout(315, 170, 405, 170, target === 'epiglottis')}
+        ${callout(334, 224, 405, 226, target === 'esophagus')}
+        ${callout(208, 166, 155, 212, target === 'sublingual')}
+        ${callout(258, 188, 155, 258, target === 'submandibular')}
+        ${labelTag(412, 58, 'parotid', 'Parotid (ข้างกกหู)', 200, 'start')}
+        ${labelTag(412, 114, 'uvula', 'Uvula (เพดานอ่อน/ลิ้นไก่)', 200, 'start')}
+        ${labelTag(412, 170, 'epiglottis', 'Epiglottis (ฝาปิดกล่องเสียง)', 200, 'start')}
+        ${labelTag(412, 226, 'esophagus', 'Esophagus (หลอดอาหาร)', 200, 'start')}
+        ${labelTag(16, 212, 'sublingual', 'Sublingual (ใต้ลิ้น)', 166, 'start')}
+        ${labelTag(16, 258, 'submandibular', 'Submandibular (ใต้ขากรรไกร)', 190, 'start')}
+      `;
+    } else if (kind === 'stomach') {
+      title = 'แผนภาพกระเพาะอาหาร หูรูด และเซลล์สร้างน้ำย่อย 4 ชนิด';
+      caption = target ? 'ระบุชื่อหูรูดหรือเซลล์เฉพาะในกระเพาะอาหารตรงกรอบสีเหลือง' : 'หูรูด 2 จุด (Cardiac / Pyloric) และ Gastric gland Cells 4 ชนิด';
+      svgBody = `
+        <rect x="0" y="0" width="640" height="295" rx="14" fill="#0f172a"/>
+        <!-- Esophagus entry -->
+        <rect x="248" y="20" width="32" height="54" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="1.8"/>
+        <!-- J-shaped stomach -->
+        <path d="M248,68 C195,70 168,125 185,182 C202,238 278,255 335,222 C360,206 376,178 394,174 L394,142 C355,146 332,126 312,92 C298,70 284,68 280,68 Z" fill="#7f1d1d" opacity="0.82" stroke="#fca5a5" stroke-width="2.5"/>
+        <!-- Duodenum exit -->
+        <path d="M394,142 L438,142 L438,174 L394,174" fill="#334155" stroke="#94a3b8" stroke-width="1.8"/>
+        <!-- Sphincters -->
+        <rect x="242" y="64" width="44" height="11" rx="4" fill="#fbbf24"/>
+        <rect x="387" y="138" width="11" height="40" rx="4" fill="#fbbf24"/>
+        <!-- Gastric Pit Inset -->
+        <rect x="448" y="22" width="176" height="252" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+        <text x="536" y="44" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700" font-family="'Noto Sans Thai', sans-serif">เซลล์ต่อมกระเพาะ (4 ชนิด)</text>
+        ${callout(242, 69, 178, 52, target === 'cardiac_sphincter')}
+        ${callout(392, 176, 360, 260, target === 'pyloric_sphincter')}
+        ${labelTag(16, 52, 'cardiac_sphincter', 'Cardiac sphincter', 162, 'start')}
+        ${labelTag(270, 262, 'pyloric_sphincter', 'Pyloric sphincter', 170, 'middle')}
+        ${labelTag(458, 86, 'mucous_cell', 'Mucous cell (เมือก)', 156, 'start')}
+        ${labelTag(458, 138, 'parietal_cell', 'Parietal cell (HCl)', 156, 'start')}
+        ${labelTag(458, 190, 'chief_cell', 'Chief cell (Pepsinogen)', 156, 'start')}
+        ${labelTag(458, 242, 'g_cell', 'G cell (Gastrin)', 156, 'start')}
+      `;
+    } else if (kind === 'small_intestine') {
+      title = 'แผนภาพลำไส้เล็ก 3 ส่วน และอวัยวะช่วยย่อย (ตับ - ถุงน้ำดี - ตับอ่อน)';
+      caption = target ? 'ระบุชื่อส่วนของลำไส้เล็กหรืออวัยวะช่วยย่อยตรงจุด ? เติมคำ' : 'Duodenum ย่อยมากสุด (รับน้ำดี+น้ำย่อย) → Jejunum ดูดซึมมากสุด → Ileum (Vit B12)';
+      svgBody = `
+        <rect x="0" y="0" width="640" height="295" rx="14" fill="#0f172a"/>
+        <!-- Liver -->
+        <path d="M210,50 L318,45 C325,78 292,102 225,108 C202,94 198,66 210,50 Z" fill="#991b1b" stroke="#f87171" stroke-width="2"/>
+        <!-- Gallbladder -->
+        <ellipse cx="268" cy="112" rx="16" ry="10" fill="#15803d" stroke="#4ade80" stroke-width="1.8"/>
+        <!-- Pancreas -->
+        <path d="M312,118 C346,112 390,118 408,132 C392,146 346,144 310,136 Z" fill="#ca8a04" stroke="#facc15" stroke-width="1.8"/>
+        <!-- Duodenum C-loop -->
+        <path d="M292,102 C332,102 332,162 292,162" fill="none" stroke="#38bdf8" stroke-width="18" stroke-linecap="round"/>
+        <!-- Jejunum coils -->
+        <path d="M292,162 C250,162 246,196 296,196 C348,196 348,224 292,224" fill="none" stroke="#818cf8" stroke-width="16" stroke-linecap="round"/>
+        <!-- Ileum coils -->
+        <path d="M292,224 C250,224 252,256 306,256 L360,256" fill="none" stroke="#c084fc" stroke-width="15" stroke-linecap="round"/>
+        ${callout(255, 82, 185, 58, target === 'liver_gallbladder')}
+        ${callout(368, 128, 430, 82, target === 'pancreas')}
+        ${callout(322, 132, 430, 148, target === 'duodenum')}
+        ${callout(330, 208, 430, 206, target === 'jejunum')}
+        ${callout(335, 256, 430, 260, target === 'ileum')}
+        ${labelTag(16, 58, 'liver_gallbladder', 'ตับ & ถุงน้ำดี (น้ำดี)', 176, 'start')}
+        ${labelTag(434, 82, 'pancreas', 'ตับอ่อน (NaHCO₃/เอนไซม์)', 192, 'start')}
+        ${labelTag(434, 148, 'duodenum', 'Duodenum (ย่อยมากสุด)', 192, 'start')}
+        ${labelTag(434, 206, 'jejunum', 'Jejunum (ดูดซึมมากสุด)', 192, 'start')}
+        ${labelTag(434, 260, 'ileum', 'Ileum (B12 & เกลือน้ำดี)', 192, 'start')}
+      `;
+    } else if (kind === 'villus') {
+      title = 'โครงสร้างวิลลัส (Villus), Microvilli และเส้นทางดูดซึมสารอาหาร 2 สาย';
+      caption = target ? 'ดูเส้นทางในรูป: สีแดง/น้ำเงิน (เลือด) vs สีเหลือง (น้ำเหลือง)' : 'Villus + Microvilli เพิ่มพื้นที่ผิว หลอดเลือดฝอยดูดซึมน้ำตาล/กรดอะมิโน Lacteal ดูดซึมไขมัน';
+      svgBody = `
+        <rect x="0" y="0" width="640" height="295" rx="14" fill="#0f172a"/>
+        <!-- Villus finger outline -->
+        <path d="M230,260 L230,115 C230,45 350,45 350,115 L350,260" fill="#1e293b" stroke="#f472b6" stroke-width="3.5"/>
+        <!-- Microvilli brush border scallops along top -->
+        <path d="M236,92 Q245,74 256,82 Q268,62 280,74 Q292,56 306,72 Q320,62 332,80 Q344,76 346,96" fill="none" stroke="#f9a8d4" stroke-width="3" stroke-dasharray="4 3"/>
+        <!-- Lacteal (center lymph vessel) -->
+        <path d="M290,260 L290,104" stroke="#facc15" stroke-width="11" stroke-linecap="round"/>
+        <!-- Capillaries (red/blue wrap) -->
+        <path d="M254,260 L254,125 C254,95 326,95 326,125 L326,260" fill="none" stroke="#ef4444" stroke-width="4.5"/>
+        <path d="M266,260 L266,142 C266,115 314,115 314,142 L314,260" fill="none" stroke="#3b82f6" stroke-width="4"/>
+        ${callout(236, 130, 195, 76, target === 'villus')}
+        ${callout(285, 68, 195, 140, target === 'microvillus')}
+        ${callout(254, 190, 195, 212, target === 'capillaries')}
+        ${callout(290, 162, 412, 162, target === 'lacteal')}
+        ${labelTag(16, 76, 'villus', 'Villus (ยื่นคล้ายนิ้วมือ)', 186, 'start')}
+        ${labelTag(16, 140, 'microvillus', 'Microvilli (Brush border)', 186, 'start')}
+        ${labelTag(16, 212, 'capillaries', 'หลอดเลือดฝอย (→ ตับ)', 186, 'start')}
+        ${labelTag(416, 162, 'lacteal', 'Lacteal (ดูดซึมไขมัน)', 206, 'start')}
+      `;
+    } else if (kind === 'large_intestine') {
+      title = 'โครงสร้างลำไส้ใหญ่ (Large Intestine) ทั้ง 5 ส่วน';
+      caption = target ? 'เติมชื่อส่วนของลำไส้ใหญ่ตรงกรอบสีเหลือง' : 'Caecum & Appendix → Colon (ดูดซึมน้ำ/Vit K,B12) → Rectum → Anus';
+      svgBody = `
+        <rect x="0" y="0" width="640" height="295" rx="14" fill="#0f172a"/>
+        <!-- Large intestine U-frame -->
+        <path d="M225,212 L225,95 C225,72 245,65 320,65 C395,65 412,72 412,95 L412,195 C412,216 345,215 335,235 L335,268" fill="none" stroke="#fb923c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M225,212 L225,95 C225,72 245,65 320,65 C395,65 412,72 412,95 L412,195 C412,216 345,215 335,235 L335,268" fill="none" stroke="#ea580c" stroke-width="14" stroke-dasharray="10 10" opacity="0.5"/>
+        <!-- Appendix worm-like -->
+        <path d="M225,224 Q205,248 220,264" fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round"/>
+        ${callout(214, 210, 178, 172, target === 'caecum')}
+        ${callout(216, 254, 178, 246, target === 'appendix')}
+        ${callout(320, 65, 445, 76, target === 'colon')}
+        ${callout(346, 232, 445, 200, target === 'rectum')}
+        ${callout(346, 266, 445, 258, target === 'anus')}
+        ${labelTag(16, 172, 'caecum', 'Caecum (ซีกัม)', 166, 'start')}
+        ${labelTag(16, 246, 'appendix', 'Appendix (ไส้ติ่ง)', 166, 'start')}
+        ${labelTag(448, 76, 'colon', 'Colon (ดูดซึมน้ำ/Vit K)', 178, 'start')}
+        ${labelTag(448, 200, 'rectum', 'Rectum (ไส้ตรง)', 178, 'start')}
+        ${labelTag(448, 258, 'anus', 'Anus (ทวารหนัก)', 178, 'start')}
+      `;
+    } else if (kind === 'invertebrates') {
+      title = 'เปรียบเทียบทางเดินอาหารของสัตว์ไม่มีกระดูกสันหลัง 6 กลุ่ม';
+      caption = target ? 'ดูแผนภาพแสดงโครงสร้างทางเดินอาหารแล้วเติมชื่อให้ถูกต้อง' : 'ไม่มีทางเดินอาหาร (อะมีบา/พารามีเซียม/ฟองน้ำ) → ทางเดินไม่สมบูรณ์ (ไฮดรา/พลานาเรีย) → สมบูรณ์ (ไส้เดือนดิน)';
+      svgBody = `
+        <rect x="0" y="0" width="640" height="310" rx="14" fill="#0f172a"/>
+        <!-- 6 cards inside SVG -->
+        <rect x="16" y="16" width="194" height="132" rx="10" fill="#1e293b" stroke="${target==='amoeba'?'#fbbf24':'#334155'}" stroke-width="2"/>
+        <path d="M84,64 Q108,42 128,58 Q144,72 126,90 Q100,104 78,86 Z" fill="#38bdf8" opacity="0.4" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="110" cy="70" r="8" fill="#fbbf24"/>
+        ${labelTag(113, 126, 'amoeba', 'อะมีบา: Phagocytosis', 178, 'middle')}
+
+        <rect x="223" y="16" width="194" height="132" rx="10" fill="#1e293b" stroke="${target==='paramecium'?'#fbbf24':'#334155'}" stroke-width="2"/>
+        <ellipse cx="320" cy="72" rx="46" ry="20" fill="#a78bfa" opacity="0.35" stroke="#c4b5fd" stroke-width="2"/>
+        <path d="M292,58 L314,72 L292,82" fill="none" stroke="#facc15" stroke-width="2.5"/>
+        ${labelTag(320, 126, 'paramecium', 'พารามีเซียม: Oral groove', 178, 'middle')}
+
+        <rect x="430" y="16" width="194" height="132" rx="10" fill="#1e293b" stroke="${target==='sponge'?'#fbbf24':'#334155'}" stroke-width="2"/>
+        <path d="M505,94 L500,48 L554,48 L549,94 Z" fill="#fb923c" opacity="0.35" stroke="#fdba74" stroke-width="2"/>
+        <circle cx="527" cy="72" r="9" fill="#34d399"/>
+        ${labelTag(527, 126, 'sponge', 'ฟองน้ำ: Choanocyte', 178, 'middle')}
+
+        <rect x="16" y="162" width="194" height="132" rx="10" fill="#1e293b" stroke="${target==='hydra'?'#fbbf24':'#334155'}" stroke-width="2"/>
+        <path d="M96,246 L96,204 Q113,186 130,204 L130,246 Z" fill="#34d399" opacity="0.35" stroke="#6ee7b7" stroke-width="2"/>
+        <path d="M98,200 L82,182 M113,194 L113,174 M128,200 L144,182" stroke="#6ee7b7" stroke-width="2.2"/>
+        ${labelTag(113, 272, 'hydra', 'ไฮดรา: Gastrovascular', 178, 'middle')}
+
+        <rect x="223" y="162" width="194" height="132" rx="10" fill="#1e293b" stroke="${target==='planaria'?'#fbbf24':'#334155'}" stroke-width="2"/>
+        <path d="M276,220 Q320,188 364,220 Q320,246 276,220 Z" fill="#f472b6" opacity="0.35" stroke="#f9a8d4" stroke-width="2"/>
+        <line x1="320" y1="220" x2="320" y2="246" stroke="#facc15" stroke-width="3.5"/>
+        ${labelTag(320, 272, 'planaria', 'พลานาเรีย: Pharynx', 178, 'middle')}
+
+        <rect x="430" y="162" width="194" height="132" rx="10" fill="#1e293b" stroke="${target==='earthworm'?'#fbbf24':'#334155'}" stroke-width="2"/>
+        <line x1="452" y1="216" x2="602" y2="216" stroke="#fb7185" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="496" cy="216" r="10" fill="#fbbf24"/>
+        <circle cx="526" cy="216" r="10" fill="#f97316"/>
+        <rect x="546" y="208" width="44" height="16" rx="4" fill="#38bdf8"/>
+        ${labelTag(527, 272, 'earthworm', 'ไส้เดือน: Crop/Gizzard/Typhlosole', 184, 'middle')}
+      `;
+    } else if (kind === 'ruminant') {
+      title = 'กระเพาะอาหารสัตว์เคี้ยวเอื้อง (Ruminant) 4 ส่วน';
+      caption = target ? 'ระบุชื่อกระเพาะแต่ละส่วนตามหน้าที่ (ใหญ่สุด / รังผึ้ง / ดูดน้ำ / กระเพาะจริง)' : 'Rumen (ใหญ่สุด จุลินทรีย์หมัก) → Reticulum (รังผึ้ง ขย้อนเอื้อง) → Omasum (ดูดซึมน้ำ) → Abomasum (กระเพาะจริง)';
+      svgBody = `
+        <rect x="0" y="0" width="640" height="295" rx="14" fill="#0f172a"/>
+        <!-- Rumen (large sac) -->
+        <ellipse cx="255" cy="145" rx="95" ry="72" fill="#047857" opacity="0.72" stroke="#34d399" stroke-width="2.5"/>
+        <text x="255" y="142" text-anchor="middle" fill="#ecfdf5" font-size="13" font-weight="700" font-family="'Noto Sans Thai', sans-serif">จุลินทรีย์ + Cellulase</text>
+        <text x="255" y="160" text-anchor="middle" fill="#a7f3d0" font-size="11" font-family="'Noto Sans Thai', sans-serif">(ใหญ่ที่สุด 80%)</text>
+        <!-- Reticulum (honeycomb) -->
+        <circle cx="356" cy="112" r="34" fill="#b45309" opacity="0.82" stroke="#fbbf24" stroke-width="2.2"/>
+        <!-- Omasum (book folds) -->
+        <circle cx="395" cy="166" r="28" fill="#1d4ed8" opacity="0.82" stroke="#60a5fa" stroke-width="2.2"/>
+        <!-- Abomasum (true stomach) -->
+        <path d="M356,204 C372,248 430,248 446,206 C420,192 380,190 356,204 Z" fill="#991b1b" opacity="0.88" stroke="#f87171" stroke-width="2.2"/>
+        ${callout(178, 128, 136, 76, target === 'rumen')}
+        ${callout(372, 92, 434, 62, target === 'reticulum')}
+        ${callout(418, 166, 444, 152, target === 'omasum')}
+        ${callout(425, 224, 444, 240, target === 'abomasum')}
+        ${labelTag(16, 76, 'rumen', '1. Rumen (ผ้าขี้ริ้ว)', 170, 'start')}
+        ${labelTag(434, 62, 'reticulum', '2. Reticulum (รังผึ้ง)', 190, 'start')}
+        ${labelTag(444, 152, 'omasum', '3. Omasum (สามสิบกลีบ)', 184, 'start')}
+        ${labelTag(444, 240, 'abomasum', '4. Abomasum (กระเพาะจริง)', 186, 'start')}
+      `;
+    }
+
+    return `
+      <div class="bio-diagram-box">
+        <div class="bio-diagram-caption">${this.escapeHtml(title)} — <span>${this.escapeHtml(caption)}</span></div>
+        <svg class="bio-diagram-svg" viewBox="0 0 640 ${kind === 'invertebrates' ? 310 : 295}" role="img" aria-label="${this.escapeHtml(title)}">
+          ${svgBody}
+        </svg>
+      </div>`;
   }
 
 }

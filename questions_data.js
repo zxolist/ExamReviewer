@@ -1,5 +1,5 @@
 // Multi-Subject Question Database & Curriculum - RywReviewer
-// Supports Biology (150 Questions: 100 MCQ + 50 Fill), Thurakid (150 Questions), and History (150 Questions) - Total 450 Questions
+// Supports Biology (150 Questions: 100 MCQ + 50 Fill + Anatomical SVG Diagrams), Thurakid (150 Questions), and History (150 Questions) - Total 450 Questions
 
 const SUBJECTS_DATA = {
   "thurakid": {
@@ -6961,8 +6961,7 @@ const SUBJECTS_DATA = {
         "lesson_id": "history_era"
       }
     ]
-  }
-,
+  },
   "biology": {
     "id": "biology",
     "name": "ชีววิทยา ม.5 (ระบบย่อยอาหาร)",
@@ -7382,7 +7381,7 @@ const SUBJECTS_DATA = {
         "id": "bio_16",
         "type": "fill",
         "subject": "biology",
-        "question": "ฟันที่มีรูปร่างแหลม ทำหน้าที่ฉีกอาหาร และเจริญดีที่สุดในสัตว์กินเนื้อเพื่อล่าเหยื่อ คือฟันชนิดใด? (ไทยหรืออังกฤษ)",
+        "question": "ฟันที่มีรูปร่างแหลม ทำหน้าที่ฉีกอาหาร และเจริญดีที่สุดในสัตว์กินเนื้อเพื่อล่าเหยื่อ คือ [____] (ตอบไทยหรืออังกฤษ)",
         "answerText": "ฟันเขี้ยว / ฟันฉีก (Canine)",
         "acceptedAnswers": [
           "ฟันเขี้ยว",
@@ -7403,7 +7402,7 @@ const SUBJECTS_DATA = {
         "id": "bio_17",
         "type": "fill",
         "subject": "biology",
-        "question": "ต่อมน้ำลายคู่ที่ใหญ่ที่สุด สร้างน้ำลายใส ~25% โดยไม่สร้างเมือกมิวซิน และหากติดเชื้อไวรัสจะทำให้เกิดโรคคางทูม คือต่อมน้ำลายใด?",
+        "question": "จากแผนภาพช่องปาก ต่อมน้ำลายคู่ที่ใหญ่ที่สุด (ตำแหน่ง ? เติมคำ) สร้างน้ำลายใส ~25% โดยไม่สร้างเมือก และหากติดเชื้อไวรัสจะทำให้เกิดโรคคางทูม คือ [____]",
         "answerText": "ต่อมน้ำลายใต้กกหู (Parotid gland)",
         "acceptedAnswers": [
           "ต่อมน้ำลายใต้กกหู",
@@ -7418,13 +7417,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 1: การย่อยในปาก คอหอย & หลอดอาหาร",
-        "lesson_id": "bio_ch1"
+        "lesson_id": "bio_ch1",
+        "diagram": {
+          "kind": "swallowing",
+          "target": "parotid"
+        }
       },
       {
         "id": "bio_18",
         "type": "fill",
         "subject": "biology",
-        "question": "เอนไซม์ในน้ำลายที่ทำหน้าที่ย่อยแป้งและไกลโคเจนให้กลายเป็นเดกซ์ทริน มอลโทส และกลูโคส คือเอนไซม์ชื่อว่าอะไร?",
+        "question": "เอนไซม์ในน้ำลายที่ทำหน้าที่ย่อยแป้งและไกลโคเจนให้กลายเป็นเดกซ์ทริน มอลโทส และกลูโคส คือเอนไซม์ [____]",
         "answerText": "อะไมเลส / แซลิแวรีอะไมเลส (Salivary amylase)",
         "acceptedAnswers": [
           "อะไมเลส",
@@ -7444,7 +7447,7 @@ const SUBJECTS_DATA = {
         "id": "bio_19",
         "type": "fill",
         "subject": "biology",
-        "question": "ขณะกลืนอาหาร กล่องเสียงจะยกตัวขึ้นชนกับโครงสร้างใดเพื่อปิดกั้นไม่ให้อาหารตกลงไปในท่อลม?",
+        "question": "จากแผนภาพการกลืน ขณะกลืนอาหาร กล่องเสียงจะยกตัวขึ้นชนกับโครงสร้าง [____] (จุด ? เติมคำ) เพื่อปิดกั้นไม่ให้อาหารตกลงไปในท่อลม",
         "answerText": "ฝาปิดกล่องเสียง (Epiglottis)",
         "acceptedAnswers": [
           "ฝาปิดกล่องเสียง",
@@ -7456,13 +7459,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 1: การย่อยในปาก คอหอย & หลอดอาหาร",
-        "lesson_id": "bio_ch1"
+        "lesson_id": "bio_ch1",
+        "diagram": {
+          "kind": "swallowing",
+          "target": "epiglottis"
+        }
       },
       {
         "id": "bio_20",
         "type": "fill",
         "subject": "biology",
-        "question": "การหดตัวและคลายตัวของกล้ามเนื้อเรียบสลับกันอย่างต่อเนื่อง เพื่อดันก้อนอาหารเคลื่อนที่ผ่านหลอดอาหารลงสู่กระเพาะอาหาร เรียกว่ากระบวนการใด?",
+        "question": "การหดตัวและคลายตัวของกล้ามเนื้อเรียบสลับกันอย่างต่อเนื่อง เพื่อดันก้อนอาหารเคลื่อนที่ผ่านหลอดอาหาร (Esophagus) ลงสู่กระเพาะอาหาร เรียกว่ากระบวนการ [____]",
         "answerText": "เพอริสตัลซิส (Peristalsis)",
         "acceptedAnswers": [
           "เพอริสตัลซิส",
@@ -7474,13 +7481,16 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 1: การย่อยในปาก คอหอย & หลอดอาหาร",
-        "lesson_id": "bio_ch1"
+        "lesson_id": "bio_ch1",
+        "diagram": {
+          "kind": "swallowing"
+        }
       },
       {
         "id": "bio_21",
         "type": "fill",
         "subject": "biology",
-        "question": "ต่อมน้ำลายที่สร้างน้ำลายมากที่สุดประมาณ 70% และอยู่ใต้ขากรรไกรล่าง คือต่อมน้ำลายใด?",
+        "question": "จากแผนภาพช่องปาก ต่อมน้ำลายที่สร้างน้ำลายมากที่สุดประมาณ 70% และอยู่ใต้ขากรรไกรล่าง (ตำแหน่ง ? เติมคำ) คือ [____]",
         "answerText": "ต่อมน้ำลายใต้ขากรรไกร (Submandibular gland)",
         "acceptedAnswers": [
           "ต่อมน้ำลายใต้ขากรรไกร",
@@ -7497,13 +7507,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 1: การย่อยในปาก คอหอย & หลอดอาหาร",
-        "lesson_id": "bio_ch1"
+        "lesson_id": "bio_ch1",
+        "diagram": {
+          "kind": "swallowing",
+          "target": "submandibular"
+        }
       },
       {
         "id": "bio_22",
         "type": "fill",
         "subject": "biology",
-        "question": "หูรูดที่กั้นระหว่างหลอดอาหารกับกระเพาะอาหารเพื่อป้องกันไม่ให้อาหารไหลย้อนกลับ เรียกว่าอะไร?",
+        "question": "จากแผนภาพกระเพาะอาหาร หูรูดบนที่กั้นระหว่างหลอดอาหารกับกระเพาะอาหาร (ตำแหน่ง ? เติมคำ) เพื่อป้องกันไม่ให้อาหารไหลย้อนกลับ เรียกว่า [____]",
         "answerText": "Esophageal sphincter (กล้ามเนื้อหูรูดของกระเพาะอาหาร)",
         "acceptedAnswers": [
           "esophageal sphincter",
@@ -7516,7 +7530,11 @@ const SUBJECTS_DATA = {
         "difficulty": "hard",
         "difficulty_label": "ยาก (เติมคำ)",
         "category": "บทที่ 1: การย่อยในปาก คอหอย & หลอดอาหาร",
-        "lesson_id": "bio_ch1"
+        "lesson_id": "bio_ch1",
+        "diagram": {
+          "kind": "stomach",
+          "target": "cardiac_sphincter"
+        }
       },
       {
         "id": "bio_23",
@@ -7897,7 +7915,7 @@ const SUBJECTS_DATA = {
         "id": "bio_38",
         "type": "fill",
         "subject": "biology",
-        "question": "เซลล์เยื่อบุผิวของกระเพาะอาหารที่ทำหน้าที่หลั่งกรดไฮโดรคลอริก (HCl) คือเซลล์ชื่อว่าอะไร?",
+        "question": "จากแผนภาพเซลล์ต่อมกระเพาะอาหาร เซลล์ตรงตำแหน่ง [____] (? เติมคำ) ที่ทำหน้าที่หลั่งกรดไฮโดรคลอริก (HCl) คือเซลล์ใด?",
         "answerText": "Parietal cell (พาริเอทัลเซลล์)",
         "acceptedAnswers": [
           "parietal cell",
@@ -7911,13 +7929,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 2: กระเพาะอาหาร & โรคกระเพาะ",
-        "lesson_id": "bio_ch2"
+        "lesson_id": "bio_ch2",
+        "diagram": {
+          "kind": "stomach",
+          "target": "parietal_cell"
+        }
       },
       {
         "id": "bio_39",
         "type": "fill",
         "subject": "biology",
-        "question": "เซลล์ในกระเพาะอาหารที่ทำหน้าที่หลั่งโพรเอนไซม์เพปซิโนเจน (Pepsinogen) คือเซลล์ชื่อว่าอะไร?",
+        "question": "จากแผนภาพเซลล์ต่อมกระเพาะอาหาร เซลล์ตรงตำแหน่ง [____] (? เติมคำ) ที่ทำหน้าที่หลั่งโพรเอนไซม์เพปซิโนเจน (Pepsinogen) คือเซลล์ใด?",
         "answerText": "Chief cell (ชีฟเซลล์)",
         "acceptedAnswers": [
           "chief cell",
@@ -7931,13 +7953,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 2: กระเพาะอาหาร & โรคกระเพาะ",
-        "lesson_id": "bio_ch2"
+        "lesson_id": "bio_ch2",
+        "diagram": {
+          "kind": "stomach",
+          "target": "chief_cell"
+        }
       },
       {
         "id": "bio_40",
         "type": "fill",
         "subject": "biology",
-        "question": "ฮอร์โมนที่หลั่งจาก Enteroendocrine cell ในกระเพาะอาหารเพื่อกระตุ้นการหลั่งกรด HCl คือฮอร์โมนใด?",
+        "question": "จากแผนภาพกระเพาะอาหาร ฮอร์โมนที่หลั่งจากเซลล์ในช่อง (? เติมคำ) เพื่อกระตุ้นการหลั่งกรด HCl คือฮอร์โมน [____]",
         "answerText": "แกสทริน (Gastrin)",
         "acceptedAnswers": [
           "gastrin",
@@ -7949,13 +7975,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 2: กระเพาะอาหาร & โรคกระเพาะ",
-        "lesson_id": "bio_ch2"
+        "lesson_id": "bio_ch2",
+        "diagram": {
+          "kind": "stomach",
+          "target": "g_cell"
+        }
       },
       {
         "id": "bio_41",
         "type": "fill",
         "subject": "biology",
-        "question": "แบคทีเรียก่อโรคที่พบในกระเพาะอาหาร ซึ่งเป็นสาเหตุของแผลในกระเพาะเรื้อรัง เนื้องอก และมะเร็ง มีชื่อวิทยาศาสตร์ว่าอะไร?",
+        "question": "แบคทีเรียก่อโรคที่พบในกระเพาะอาหาร ซึ่งเป็นสาเหตุของแผลในกระเพาะเรื้อรัง เนื้องอก และมะเร็ง มีชื่อวิทยาศาสตร์ว่า [____]",
         "answerText": "Helicobacter pylori (H. pylori)",
         "acceptedAnswers": [
           "helicobacter pylori",
@@ -7974,7 +8004,7 @@ const SUBJECTS_DATA = {
         "id": "bio_42",
         "type": "fill",
         "subject": "biology",
-        "question": "เซลล์ที่หลั่งเมือกมาเคลือบเยื่อบุผิวกระเพาะอาหารเพื่อป้องกันอันตรายจากกรด HCl คือเซลล์ใด?",
+        "question": "จากแผนภาพเซลล์ต่อมกระเพาะอาหาร เซลล์ตรงตำแหน่ง [____] (? เติมคำ) ที่หลั่งเมือกมาเคลือบเยื่อบุผิวกระเพาะอาหารเพื่อป้องกันอันตรายจากกรด HCl คือเซลล์ใด?",
         "answerText": "Mucous cell (มิวคัสเซลล์)",
         "acceptedAnswers": [
           "mucous cell",
@@ -7988,13 +8018,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 2: กระเพาะอาหาร & โรคกระเพาะ",
-        "lesson_id": "bio_ch2"
+        "lesson_id": "bio_ch2",
+        "diagram": {
+          "kind": "stomach",
+          "target": "mucous_cell"
+        }
       },
       {
         "id": "bio_43",
         "type": "fill",
         "subject": "biology",
-        "question": "เอนไซม์เพปซิน (Pepsin) ถูกเปลี่ยนมาจากรูปโพรเอนไซม์ที่ยังไม่ทำงานชื่อว่าอะไร?",
+        "question": "เอนไซม์เพปซิน (Pepsin) ถูกเปลี่ยนมาจากรูปโพรเอนไซม์ที่ยังไม่ทำงานซึ่งมีชื่อว่า [____]",
         "answerText": "เพปซิโนเจน (Pepsinogen)",
         "acceptedAnswers": [
           "pepsinogen",
@@ -8012,7 +8046,7 @@ const SUBJECTS_DATA = {
         "id": "bio_44",
         "type": "fill",
         "subject": "biology",
-        "question": "หูรูดที่กั้นระหว่างกระเพาะอาหารส่วนปลายกับลำไส้เล็กส่วนดูโอดินัม เรียกว่าอะไร?",
+        "question": "จากแผนภาพกระเพาะอาหาร หูรูดส่วนปลายกระเพาะอาหาร (ตำแหน่ง ? เติมคำ) ที่กั้นก่อนเข้าสู่ลำไส้เล็กส่วนดูโอดินัม เรียกว่า [____]",
         "answerText": "Pyloric sphincter (หูรูดไพโลริก)",
         "acceptedAnswers": [
           "pyloric sphincter",
@@ -8025,7 +8059,11 @@ const SUBJECTS_DATA = {
         "difficulty": "hard",
         "difficulty_label": "ยาก (เติมคำ)",
         "category": "บทที่ 2: กระเพาะอาหาร & โรคกระเพาะ",
-        "lesson_id": "bio_ch2"
+        "lesson_id": "bio_ch2",
+        "diagram": {
+          "kind": "stomach",
+          "target": "pyloric_sphincter"
+        }
       },
       {
         "id": "bio_45",
@@ -8531,7 +8569,7 @@ const SUBJECTS_DATA = {
         "id": "bio_65",
         "type": "fill",
         "subject": "biology",
-        "question": "ฮอร์โมนที่สร้างจากลำไส้เล็กส่วนดูโอดินัม เพื่อไปกระตุ้นตับอ่อนให้หลั่งโซเดียมไฮโดรเจนคาร์บอเนต (NaHCO₃) คือฮอร์โมนชื่อว่าอะไร?",
+        "question": "ฮอร์โมนที่สร้างจากลำไส้เล็กส่วนดูโอดินัม (Duodenum) ไปกระตุ้นตับอ่อนในภาพให้หลั่งโซเดียมไฮโดรเจนคาร์บอเนต (NaHCO₃) คือฮอร์โมน [____]",
         "answerText": "ซีครีทิน (Secretin)",
         "acceptedAnswers": [
           "secretin",
@@ -8543,13 +8581,16 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 3: ลำไส้เล็ก ตับ ตับอ่อน & เอนไซม์",
-        "lesson_id": "bio_ch3"
+        "lesson_id": "bio_ch3",
+        "diagram": {
+          "kind": "small_intestine"
+        }
       },
       {
         "id": "bio_66",
         "type": "fill",
         "subject": "biology",
-        "question": "สารที่สร้างจากตับอ่อนเพื่อทำหน้าที่เป็นเบส/บัฟเฟอร์ปรับความเป็นกรดในลำไส้เล็ก มีชื่อว่าอะไร? (หรือสูตรเคมี)",
+        "question": "สารที่สร้างจากตับอ่อนในภาพ เพื่อทำหน้าที่เป็นเบส/บัฟเฟอร์ปรับความเป็นกรดในลำไส้เล็ก มีชื่อหรือสูตรเคมีว่า [____]",
         "answerText": "โซเดียมไฮโดรเจนคาร์บอเนต (NaHCO₃)",
         "acceptedAnswers": [
           "โซเดียมไฮโดรเจนคาร์บอเนต",
@@ -8563,13 +8604,16 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 3: ลำไส้เล็ก ตับ ตับอ่อน & เอนไซม์",
-        "lesson_id": "bio_ch3"
+        "lesson_id": "bio_ch3",
+        "diagram": {
+          "kind": "small_intestine"
+        }
       },
       {
         "id": "bio_67",
         "type": "fill",
         "subject": "biology",
-        "question": "เอนไซม์ที่ผนังลำไส้เล็กหลั่งออกมาเพื่อเปลี่ยน Trypsinogen ให้เป็น Trypsin คือเอนไซม์ใด?",
+        "question": "เอนไซม์ที่ผนังลำไส้เล็กหลั่งออกมาเพื่อเปลี่ยน Trypsinogen ให้เป็น Trypsin คือเอนไซม์ [____]",
         "answerText": "เอนเทอโรไคเนส (Enterokinase)",
         "acceptedAnswers": [
           "enterokinase",
@@ -8588,7 +8632,7 @@ const SUBJECTS_DATA = {
         "id": "bio_68",
         "type": "fill",
         "subject": "biology",
-        "question": "โครงสร้างที่ทำหน้าที่ตีไขมันก้อนใหญ่ให้แตกตัวเป็นหยดเล็กๆ แขวนลอยในน้ำ (Emulsion) ซึ่งสร้างจากตับและเก็บในถุงน้ำดี คืออะไร?",
+        "question": "สารที่สร้างจากตับและเก็บไว้ในถุงน้ำดี (ตามภาพ) เพื่อตีไขมันก้อนใหญ่ให้แตกตัวเป็นหยดเล็กๆ แขวนลอยในน้ำ (Emulsion) คือ [____]",
         "answerText": "เกลือน้ำดี (Bile salt)",
         "acceptedAnswers": [
           "เกลือน้ำดี",
@@ -8602,13 +8646,16 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 3: ลำไส้เล็ก ตับ ตับอ่อน & เอนไซม์",
-        "lesson_id": "bio_ch3"
+        "lesson_id": "bio_ch3",
+        "diagram": {
+          "kind": "small_intestine"
+        }
       },
       {
         "id": "bio_69",
         "type": "fill",
         "subject": "biology",
-        "question": "สภาพที่ลิพิดแตกตัวเป็นหยดเล็กๆ แขวนลอยอยู่ในน้ำด้วยการทำงานของเกลือน้ำดี เรียกว่าอะไร?",
+        "question": "สภาพที่ลิพิดแตกตัวเป็นหยดเล็กๆ แขวนลอยอยู่ในน้ำด้วยการทำงานของเกลือน้ำดี เรียกว่า [____]",
         "answerText": "อิมัลชัน (Emulsion)",
         "acceptedAnswers": [
           "อิมัลชัน",
@@ -8626,7 +8673,7 @@ const SUBJECTS_DATA = {
         "id": "bio_70",
         "type": "fill",
         "subject": "biology",
-        "question": "ลำไส้เล็กส่วนต้นที่ต่อจากกระเพาะอาหารเป็นท่อโค้งตัวยู ยาว 25 ซม. และมีการย่อยอาหารมากที่สุด เรียกว่าส่วนใด?",
+        "question": "จากแผนภาพลำไส้เล็ก ส่วนต้นที่ต่อจากกระเพาะอาหารเป็นท่อโค้งตัวยู ยาว 25 ซม. และมีการย่อยอาหารมากที่สุด (ตำแหน่ง ? เติมคำ) เรียกว่า [____]",
         "answerText": "ดูโอดินัม (Duodenum)",
         "acceptedAnswers": [
           "ดูโอดินัม",
@@ -8637,13 +8684,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 3: ลำไส้เล็ก ตับ ตับอ่อน & เอนไซม์",
-        "lesson_id": "bio_ch3"
+        "lesson_id": "bio_ch3",
+        "diagram": {
+          "kind": "small_intestine",
+          "target": "duodenum"
+        }
       },
       {
         "id": "bio_71",
         "type": "fill",
         "subject": "biology",
-        "question": "แผ่นเยื่อที่ทำหน้าที่ยึดขดลำไส้เล็กให้อยู่ในช่องท้อง เรียกว่าอะไร?",
+        "question": "แผ่นเยื่อที่ทำหน้าที่ยึดขดลำไส้เล็กให้อยู่ในช่องท้อง เรียกว่า [____]",
         "answerText": "เยื่อแขวนลำไส้ (Mesentery)",
         "acceptedAnswers": [
           "เยื่อแขวนลำไส้",
@@ -8661,7 +8712,7 @@ const SUBJECTS_DATA = {
         "id": "bio_72",
         "type": "fill",
         "subject": "biology",
-        "question": "เอนไซม์จากตับอ่อนที่ย่อย RNA ให้กลายเป็นนิวคลีโอไทด์ ชื่อว่าอะไร?",
+        "question": "เอนไซม์จากตับอ่อนที่ย่อย RNA ให้กลายเป็นนิวคลีโอไทด์ มีชื่อว่า [____]",
         "answerText": "ไรโบนิวคลีเอส (Ribonuclease)",
         "acceptedAnswers": [
           "ribonuclease",
@@ -8680,7 +8731,7 @@ const SUBJECTS_DATA = {
         "id": "bio_73",
         "type": "fill",
         "subject": "biology",
-        "question": "เอนไซม์ที่ผนังลำไส้เล็กซึ่งย่อยน้ำตาลซูโครสให้ได้กลูโคสและฟรักโทส คือเอนไซม์ใด?",
+        "question": "เอนไซม์ที่ผนังลำไส้เล็กซึ่งย่อยน้ำตาลซูโครสให้ได้กลูโคสและฟรักโทส คือเอนไซม์ [____]",
         "answerText": "ซูเครส (Sucrase)",
         "acceptedAnswers": [
           "sucrase",
@@ -8697,7 +8748,7 @@ const SUBJECTS_DATA = {
         "id": "bio_74",
         "type": "fill",
         "subject": "biology",
-        "question": "เอนไซม์ย่อยโปรตีนจากตับอ่อนที่ตัดเฉพาะพันธะตรงกรดอะมิโนที่มีสมบัติเป็นด่าง เช่น arginine และ lysine คือเอนไซม์ใด?",
+        "question": "เอนไซม์ย่อยโปรตีนจากตับอ่อนที่ตัดเฉพาะพันธะตรงกรดอะมิโนที่มีสมบัติเป็นด่าง เช่น arginine และ lysine คือเอนไซม์ [____]",
         "answerText": "ทริปซิน (Trypsin)",
         "acceptedAnswers": [
           "trypsin",
@@ -9164,7 +9215,7 @@ const SUBJECTS_DATA = {
         "id": "bio_93",
         "type": "fill",
         "subject": "biology",
-        "question": "ผนังด้านในของลำไส้เล็กมีส่วนยื่นเล็กๆ คล้ายนิ้วมือจำนวนมากเพื่อเพิ่มพื้นที่ผิวในการดูดซึม เรียกว่าอะไร?",
+        "question": "จากแผนภาพผนังลำไส้เล็ก ส่วนยื่นเล็กๆ คล้ายนิ้วมือจำนวนมากเพื่อเพิ่มพื้นที่ผิวในการดูดซึม (ตำแหน่ง ? เติมคำ) เรียกว่า [____]",
         "answerText": "วิลลัส (Villus)",
         "acceptedAnswers": [
           "วิลลัส",
@@ -9178,13 +9229,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 4: การดูดซึม วิลลัส & ลำไส้ใหญ่",
-        "lesson_id": "bio_ch4"
+        "lesson_id": "bio_ch4",
+        "diagram": {
+          "kind": "villus",
+          "target": "villus"
+        }
       },
       {
         "id": "bio_94",
         "type": "fill",
         "subject": "biology",
-        "question": "ด้านนอกเซลล์บุผิวของวิลลัสมีส่วนยื่นเล็กๆ ออกไปจำนวนมาก (Brush border) เพื่อเพิ่มพื้นที่ผิวในการดูดซึมยิ่งขึ้น เรียกว่าอะไร?",
+        "question": "จากแผนภาพวิลลัส ส่วนยื่นเล็กๆ ด้านนอกเซลล์บุผิว (Brush border ตำแหน่ง ? เติมคำ) เพื่อเพิ่มพื้นที่ผิวในการดูดซึมยิ่งขึ้น เรียกว่า [____]",
         "answerText": "ไมโครวิลลัส (Microvillus)",
         "acceptedAnswers": [
           "ไมโครวิลลัส",
@@ -9197,13 +9252,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 4: การดูดซึม วิลลัส & ลำไส้ใหญ่",
-        "lesson_id": "bio_ch4"
+        "lesson_id": "bio_ch4",
+        "diagram": {
+          "kind": "villus",
+          "target": "microvillus"
+        }
       },
       {
         "id": "bio_95",
         "type": "fill",
         "subject": "biology",
-        "question": "กระเพาะอาหารดูดซึมสารอาหารได้น้อยมาก แต่ดูดซึมสารใดได้บ้าง? (ตอบอย่างน้อย แอลกอฮอล์ คาเฟอีน หรือยาบางชนิด — เติมคำสำคัญแรกที่เจอในสไลด์)",
+        "question": "กระเพาะอาหารดูดซึมสารอาหารได้น้อยมาก แต่ดูดซึมสารใดได้บ้าง? เช่น [____] (ตอบคำสำคัญแรกตามสไลด์)",
         "answerText": "แอลกอฮอล์ คาเฟอีน และยาบางชนิด",
         "acceptedAnswers": [
           "แอลกอฮอล์ คาเฟอีน ยาบางชนิด",
@@ -9226,7 +9285,7 @@ const SUBJECTS_DATA = {
         "id": "bio_96",
         "type": "fill",
         "subject": "biology",
-        "question": "การดูดซึมสารอาหารส่วนใหญ่เกิดขึ้นที่ลำไส้เล็ก 2 ส่วนใดเป็นหลัก?",
+        "question": "จากแผนภาพลำไส้เล็ก การดูดซึมสารอาหารส่วนใหญ่เกิดขึ้นที่ลำไส้เล็ก 2 ส่วนใดเป็นหลัก? (รวมจุด ? เติมคำ): [____]",
         "answerText": "เจจูนัม และ ไอเลียม (Jejunum & Ileum)",
         "acceptedAnswers": [
           "เจจูนัมและไอเลียม",
@@ -9242,13 +9301,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 4: การดูดซึม วิลลัส & ลำไส้ใหญ่",
-        "lesson_id": "bio_ch4"
+        "lesson_id": "bio_ch4",
+        "diagram": {
+          "kind": "small_intestine",
+          "target": "jejunum"
+        }
       },
       {
         "id": "bio_97",
         "type": "fill",
         "subject": "biology",
-        "question": "น้ำตาลกลูโคส (Glucose) ดูดซึมเข้าสู่เซลล์บุผิวลำไส้เล็กด้วยกลไกการลำเลียงแบบใด?",
+        "question": "น้ำตาลกลูโคส (Glucose) ดูดซึมเข้าสู่เซลล์บุผิวลำไส้เล็กด้วยกลไกการลำเลียงแบบ [____]",
         "answerText": "แอกทีฟทรานสปอร์ต (Active transport)",
         "acceptedAnswers": [
           "แอกทีฟทรานสปอร์ต",
@@ -9266,7 +9329,7 @@ const SUBJECTS_DATA = {
         "id": "bio_98",
         "type": "fill",
         "subject": "biology",
-        "question": "น้ำตาลฟรักโทส (Fructose) ดูดซึมเข้าสู่เซลล์บุผิวลำไส้เล็กด้วยวิธีใด?",
+        "question": "น้ำตาลฟรักโทส (Fructose) ดูดซึมเข้าสู่เซลล์บุผิวลำไส้เล็กด้วยวิธี [____]",
         "answerText": "การแพร่แบบฟาซิลิเทต (Facilitated diffusion)",
         "acceptedAnswers": [
           "การแพร่แบบฟาซิลิเทต",
@@ -9285,7 +9348,7 @@ const SUBJECTS_DATA = {
         "id": "bio_99",
         "type": "fill",
         "subject": "biology",
-        "question": "กลีเซอรอล (Glycerol) ดูดซึมเข้าสู่เซลล์บุผิวลำไส้เล็กด้วยวิธีใด?",
+        "question": "กลีเซอรอล (Glycerol) และกรดไขมัน ดูดซึมเข้าสู่เซลล์บุผิวลำไส้เล็กด้วยวิธี [____]",
         "answerText": "การแพร่แบบธรรมดา (Simple diffusion)",
         "acceptedAnswers": [
           "การแพร่แบบธรรมดา",
@@ -9304,7 +9367,7 @@ const SUBJECTS_DATA = {
         "id": "bio_100",
         "type": "fill",
         "subject": "biology",
-        "question": "หลอดเลือดที่ลำเลียงกรดแอมิโน มอโนแซ็กคาไรด์ และวิตามินจากลำไส้เล็กเข้าสู่ตับ ชื่อว่าหลอดเลือดอะไร?",
+        "question": "จากภาพเส้นทางดูดซึม หลอดเลือดที่ลำเลียงกรดแอมิโนและมอโนแซ็กคาไรด์จากหลอดเลือดฝอยในวิลลัสเข้าสู่ตับ ชื่อว่า [____]",
         "answerText": "เฮพาทิกพอทัลเวน (Hepatic portal vein)",
         "acceptedAnswers": [
           "เฮพาทิกพอทัลเวน",
@@ -9316,13 +9379,16 @@ const SUBJECTS_DATA = {
         "difficulty": "hard",
         "difficulty_label": "ยาก (เติมคำ)",
         "category": "บทที่ 4: การดูดซึม วิลลัส & ลำไส้ใหญ่",
-        "lesson_id": "bio_ch4"
+        "lesson_id": "bio_ch4",
+        "diagram": {
+          "kind": "villus"
+        }
       },
       {
         "id": "bio_101",
         "type": "fill",
         "subject": "biology",
-        "question": "ไตรกลีเซอไรด์รวมกับโปรตีนและลิพิดบางชนิดในกอลจิคอมเพล็กซ์ ได้เป็นอนุภาคไขมันที่ส่งออกเข้าหลอดน้ำเหลืองฝอย เรียกว่าอะไร?",
+        "question": "ไตรกลีเซอไรด์รวมกับโปรตีนและลิพิดบางชนิดในกอลจิคอมเพล็กซ์ ได้เป็นอนุภาคไขมันที่ส่งออกเข้าหลอดน้ำเหลืองฝอย เรียกว่า [____]",
         "answerText": "ไคโลไมครอน (Chylomicron)",
         "acceptedAnswers": [
           "ไคโลไมครอน",
@@ -9340,7 +9406,7 @@ const SUBJECTS_DATA = {
         "id": "bio_102",
         "type": "fill",
         "subject": "biology",
-        "question": "หลอดลำเลียงภายในวิลลัสที่ทำหน้าที่รับไคโลไมครอน (กรดไขมัน/กลีเซอรอล/วิตามินละลายไขมัน) เข้าสู่ระบบน้ำเหลืองโดยไม่ผ่านตับ คืออะไร?",
+        "question": "จากภาพวิลลัส หลอดสีเหลืองแกนกลาง (ตำแหน่ง ? เติมคำ) ที่รับไคโลไมครอนเข้าสู่ระบบน้ำเหลืองโดยไม่ผ่านตับ เรียกว่า [____]",
         "answerText": "หลอดน้ำเหลืองฝอย (Lacteal)",
         "acceptedAnswers": [
           "หลอดน้ำเหลืองฝอย",
@@ -9353,13 +9419,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 4: การดูดซึม วิลลัส & ลำไส้ใหญ่",
-        "lesson_id": "bio_ch4"
+        "lesson_id": "bio_ch4",
+        "diagram": {
+          "kind": "villus",
+          "target": "lacteal"
+        }
       },
       {
         "id": "bio_103",
         "type": "fill",
         "subject": "biology",
-        "question": "ลำไส้ใหญ่ส่วนต้นที่ต่อกับลำไส้เล็ก และมีไส้ติ่ง (Appendix) ติดอยู่ คือส่วนใด?",
+        "question": "จากแผนภาพลำไส้ใหญ่ ส่วนต้นที่ต่อกับลำไส้เล็กและมีไส้ติ่งติดอยู่ (ตำแหน่ง ? เติมคำ) คือ [____]",
         "answerText": "ซีกัม (Caecum / Cecum)",
         "acceptedAnswers": [
           "ซีกัม",
@@ -9371,13 +9441,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 4: การดูดซึม วิลลัส & ลำไส้ใหญ่",
-        "lesson_id": "bio_ch4"
+        "lesson_id": "bio_ch4",
+        "diagram": {
+          "kind": "large_intestine",
+          "target": "caecum"
+        }
       },
       {
         "id": "bio_104",
         "type": "fill",
         "subject": "biology",
-        "question": "แบคทีเรียที่เป็นประโยชน์ในลำไส้ใหญ่ ช่วยสังเคราะห์วิตามิน K, B7 (ไบโอติน), B9 (กรดโฟลิก) และ B12 คือแบคทีเรียใด?",
+        "question": "แบคทีเรียที่เป็นประโยชน์ในโคลอนของลำไส้ใหญ่ (ตามภาพ) ช่วยสังเคราะห์วิตามิน K, B7, B9 และ B12 คือ [____]",
         "answerText": "Escherichia coli (E. coli)",
         "acceptedAnswers": [
           "e. coli",
@@ -9390,7 +9464,10 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 4: การดูดซึม วิลลัส & ลำไส้ใหญ่",
-        "lesson_id": "bio_ch4"
+        "lesson_id": "bio_ch4",
+        "diagram": {
+          "kind": "large_intestine"
+        }
       },
       {
         "id": "bio_105",
@@ -9796,7 +9873,7 @@ const SUBJECTS_DATA = {
         "id": "bio_121",
         "type": "fill",
         "subject": "biology",
-        "question": "ยีสต์ปล่อยเอนไซม์ชื่อว่าอะไรออกมาย่อยน้ำตาลซูโครสนอกเซลล์ให้กลายเป็นกลูโคสและฟรักโทส?",
+        "question": "ยีสต์ปล่อยเอนไซม์ชื่อว่า [____] ออกมาย่อยน้ำตาลซูโครสนอกเซลล์ให้กลายเป็นกลูโคสและฟรักโทส",
         "answerText": "อินเวอร์เทส (Invertase)",
         "acceptedAnswers": [
           "อินเวอร์เทส",
@@ -9814,7 +9891,7 @@ const SUBJECTS_DATA = {
         "id": "bio_122",
         "type": "fill",
         "subject": "biology",
-        "question": "ส่วนยื่นของไซโทพลาซึมที่อะมีบาใช้โอบล้อมอาหารแบบ Phagocytosis เรียกว่าอะไร?",
+        "question": "จากแผนภาพอะมีบา ส่วนยื่นของไซโทพลาซึมที่อะมีบาใช้โอบล้อมอาหารแบบ Phagocytosis เรียกว่า [____]",
         "answerText": "ซูโดโพเดียม (Pseudopodium)",
         "acceptedAnswers": [
           "ซูโดโพเดียม",
@@ -9827,13 +9904,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 5: เซลล์เดียว & สัตว์ทางเดินอาหารไม่สมบูรณ์",
-        "lesson_id": "bio_ch5"
+        "lesson_id": "bio_ch5",
+        "diagram": {
+          "kind": "invertebrates",
+          "target": "amoeba"
+        }
       },
       {
         "id": "bio_123",
         "type": "fill",
         "subject": "biology",
-        "question": "ช่องเปิดที่มีตำแหน่งแน่นอนบริเวณใต้ร่องปากของพารามีเซียม สำหรับกำจัดกากอาหารออกจากเซลล์ เรียกว่าอะไร?",
+        "question": "จากแผนภาพพารามีเซียม ช่องเปิดที่มีตำแหน่งแน่นอนบริเวณใต้ร่องปากสำหรับกำจัดกากอาหารออกจากเซลล์ เรียกว่า [____]",
         "answerText": "Anal pore (เอนัลพอร์)",
         "acceptedAnswers": [
           "anal pore",
@@ -9846,13 +9927,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 5: เซลล์เดียว & สัตว์ทางเดินอาหารไม่สมบูรณ์",
-        "lesson_id": "bio_ch5"
+        "lesson_id": "bio_ch5",
+        "diagram": {
+          "kind": "invertebrates",
+          "target": "paramecium"
+        }
       },
       {
         "id": "bio_124",
         "type": "fill",
         "subject": "biology",
-        "question": "เซลล์ที่มีปลอกคอและแฟลเจลลัมของฟองน้ำ ที่ทำหน้าที่โบกพัดและจับอนุภาคอาหารด้วยเมือก คือเซลล์ชนิดใด?",
+        "question": "จากแผนภาพฟองน้ำ เซลล์ปลอกคอที่มีแฟลเจลลัมทำหน้าที่โบกพัดและจับอนุภาคอาหารด้วยเมือก (กรอบไฮไลต์สีเหลือง) คือ [____]",
         "answerText": "โคแอนโนไซต์ (Choanocyte / Collar cell)",
         "acceptedAnswers": [
           "โคแอนโนไซต์",
@@ -9866,13 +9951,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 5: เซลล์เดียว & สัตว์ทางเดินอาหารไม่สมบูรณ์",
-        "lesson_id": "bio_ch5"
+        "lesson_id": "bio_ch5",
+        "diagram": {
+          "kind": "invertebrates",
+          "target": "sponge"
+        }
       },
       {
         "id": "bio_125",
         "type": "fill",
         "subject": "biology",
-        "question": "ช่องว่างภายในลำตัวของไฮดราและพลานาเรียที่ทำหน้าที่ย่อยอาหารภายนอกเซลล์ โดยมีช่องเปิดช่องเดียวคือปาก เรียกว่าอะไร?",
+        "question": "จากแผนภาพไฮดรา ช่องว่างภายในลำตัวที่ย่อยอาหารภายนอกเซลล์โดยมีช่องเปิดช่องเดียวคือปาก เรียกว่า [____]",
         "answerText": "Gastrovascular cavity (แกสโทรวาสคูลาร์คาวิตี)",
         "acceptedAnswers": [
           "gastrovascular cavity",
@@ -9885,13 +9974,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 5: เซลล์เดียว & สัตว์ทางเดินอาหารไม่สมบูรณ์",
-        "lesson_id": "bio_ch5"
+        "lesson_id": "bio_ch5",
+        "diagram": {
+          "kind": "invertebrates",
+          "target": "hydra"
+        }
       },
       {
         "id": "bio_126",
         "type": "fill",
         "subject": "biology",
-        "question": "โครงสร้างที่มีลักษณะเหมือนท่อยื่นออกมาต่อจากปากของพลานาเรีย เพื่อใช้ดูดอาหารเข้าสู่ทางเดินอาหาร คืออะไร?",
+        "question": "จากแผนภาพพลานาเรีย โครงสร้างลักษณะเหมือนท่อยื่นออกมาต่อจากปากเพื่อใช้ดูดอาหารเข้าสู่ทางเดินอาหาร เรียกว่า [____]",
         "answerText": "คอหอย (Pharynx)",
         "acceptedAnswers": [
           "คอหอย",
@@ -9903,13 +9996,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 5: เซลล์เดียว & สัตว์ทางเดินอาหารไม่สมบูรณ์",
-        "lesson_id": "bio_ch5"
+        "lesson_id": "bio_ch5",
+        "diagram": {
+          "kind": "invertebrates",
+          "target": "planaria"
+        }
       },
       {
         "id": "bio_127",
         "type": "fill",
         "subject": "biology",
-        "question": "เข็มพิษที่พบบริเวณเทนทาเคิลของไฮดราเพื่อใช้แทงเหยื่อให้สลบ เรียกว่าอะไร?",
+        "question": "เข็มพิษที่พบบริเวณเทนทาเคิลของไฮดราเพื่อใช้แทงเหยื่อให้สลบ เรียกว่า [____]",
         "answerText": "นีมาโทไซต์ (Nematocyte)",
         "acceptedAnswers": [
           "nematocyte",
@@ -10329,7 +10426,7 @@ const SUBJECTS_DATA = {
         "id": "bio_144",
         "type": "fill",
         "subject": "biology",
-        "question": "สัตว์เคี้ยวเอื้องมีกระเพาะ 4 ห้อง ห้องที่ 1 ที่มีขนาดใหญ่ที่สุดและมีลักษณะคล้าย 'ผ้าขี้ริ้ว' เรียกว่าอะไร?",
+        "question": "จากภาพกระเพาะสัตว์เคี้ยวเอื้อง ห้องที่ 1 ที่มีขนาดใหญ่ที่สุดและมีลักษณะคล้าย \"ผ้าขี้ริ้ว\" (ตำแหน่ง ? เติมคำ) เรียกว่า [____]",
         "answerText": "รูเมน (Rumen)",
         "acceptedAnswers": [
           "รูเมน",
@@ -10342,13 +10439,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 6: ทางเดินอาหารสมบูรณ์ & สัตว์เคี้ยวเอื้อง",
-        "lesson_id": "bio_ch6"
+        "lesson_id": "bio_ch6",
+        "diagram": {
+          "kind": "ruminant",
+          "target": "rumen"
+        }
       },
       {
         "id": "bio_145",
         "type": "fill",
         "subject": "biology",
-        "question": "กระเพาะห้องที่ 2 ของสัตว์เคี้ยวเอื้องที่มีลักษณะคล้าย 'รังผึ้ง' และช่วยสำรอกอาหารกลับไปเคี้ยวใหม่ เรียกว่าอะไร?",
+        "question": "จากภาพกระเพาะสัตว์เคี้ยวเอื้อง ห้องที่ 2 ลักษณะคล้าย \"รังผึ้ง\" และช่วยสำรอกอาหารกลับไปเคี้ยวใหม่ (ตำแหน่ง ? เติมคำ) เรียกว่า [____]",
         "answerText": "เรติคูลัม (Reticulum)",
         "acceptedAnswers": [
           "เรติคูลัม",
@@ -10362,13 +10463,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 6: ทางเดินอาหารสมบูรณ์ & สัตว์เคี้ยวเอื้อง",
-        "lesson_id": "bio_ch6"
+        "lesson_id": "bio_ch6",
+        "diagram": {
+          "kind": "ruminant",
+          "target": "reticulum"
+        }
       },
       {
         "id": "bio_146",
         "type": "fill",
         "subject": "biology",
-        "question": "กระเพาะห้องที่ 3 ของสัตว์เคี้ยวเอื้องที่เรียกว่า 'กระเพาะสามสิบกลีบ' ทำหน้าที่ดูดซึมน้ำและบดผสมอาหาร มีชื่อว่าอะไร?",
+        "question": "จากภาพกระเพาะสัตว์เคี้ยวเอื้อง ห้องที่ 3 \"กระเพาะสามสิบกลีบ\" ทำหน้าที่ดูดซึมน้ำและบดผสมอาหาร (ตำแหน่ง ? เติมคำ) คือ [____]",
         "answerText": "โอมาซัม (Omasum)",
         "acceptedAnswers": [
           "โอมาซัม",
@@ -10381,13 +10486,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 6: ทางเดินอาหารสมบูรณ์ & สัตว์เคี้ยวเอื้อง",
-        "lesson_id": "bio_ch6"
+        "lesson_id": "bio_ch6",
+        "diagram": {
+          "kind": "ruminant",
+          "target": "omasum"
+        }
       },
       {
         "id": "bio_147",
         "type": "fill",
         "subject": "biology",
-        "question": "กระเพาะห้องที่ 4 ของสัตว์เคี้ยวเอื้องที่เป็น 'กระเพาะอาหารที่แท้จริง' และหลั่งเอนไซม์มาย่อยโปรตีน มีชื่อว่าอะไร?",
+        "question": "จากภาพกระเพาะสัตว์เคี้ยวเอื้อง ห้องที่ 4 ที่เป็น \"กระเพาะอาหารที่แท้จริง\" และหลั่งเอนไซม์ย่อยโปรตีน (ตำแหน่ง ? เติมคำ) คือ [____]",
         "answerText": "อะโบมาซัม (Abomasum)",
         "acceptedAnswers": [
           "อะโบมาซัม",
@@ -10400,13 +10509,17 @@ const SUBJECTS_DATA = {
         "difficulty": "easy",
         "difficulty_label": "ง่าย (เติมคำ)",
         "category": "บทที่ 6: ทางเดินอาหารสมบูรณ์ & สัตว์เคี้ยวเอื้อง",
-        "lesson_id": "bio_ch6"
+        "lesson_id": "bio_ch6",
+        "diagram": {
+          "kind": "ruminant",
+          "target": "abomasum"
+        }
       },
       {
         "id": "bio_148",
         "type": "fill",
         "subject": "biology",
-        "question": "ผนังลำไส้ด้านหลังที่บุ๋มเข้าไปเพื่อเพิ่มพื้นที่ผิวในการย่อยและดูดซึมอาหารของ 'ไส้เดือนดิน' เรียกว่าอะไร?",
+        "question": "จากแผนภาพไส้เดือนดิน ผนังลำไส้ด้านหลังที่บุ๋มเข้าไปเพื่อเพิ่มพื้นที่ผิวในการย่อยและดูดซึมอาหาร เรียกว่า [____]",
         "answerText": "ไทโฟลโซล (Typhlosole)",
         "acceptedAnswers": [
           "ไทโฟลโซล",
@@ -10417,13 +10530,17 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 6: ทางเดินอาหารสมบูรณ์ & สัตว์เคี้ยวเอื้อง",
-        "lesson_id": "bio_ch6"
+        "lesson_id": "bio_ch6",
+        "diagram": {
+          "kind": "invertebrates",
+          "target": "earthworm"
+        }
       },
       {
         "id": "bio_149",
         "type": "fill",
         "subject": "biology",
-        "question": "อาหารที่ถูกหมักในกระเพาะส่วน Rumen ของสัตว์เคี้ยวเอื้องแล้วจับตัวเป็นก้อนเพื่อส่งไปสำรอกเคี้ยวเอื้องใหม่ เรียกว่าอะไร?",
+        "question": "อาหารที่ถูกหมักในกระเพาะส่วน Rumen ของสัตว์เคี้ยวเอื้อง (ตามภาพ) แล้วจับตัวเป็นก้อนเพื่อส่งไปสำรอกเคี้ยวเอื้องใหม่ เรียกว่า [____]",
         "answerText": "คัด (Cud)",
         "acceptedAnswers": [
           "cud",
@@ -10436,13 +10553,16 @@ const SUBJECTS_DATA = {
         "difficulty": "normal",
         "difficulty_label": "ปานกลาง (เติมคำ)",
         "category": "บทที่ 6: ทางเดินอาหารสมบูรณ์ & สัตว์เคี้ยวเอื้อง",
-        "lesson_id": "bio_ch6"
+        "lesson_id": "bio_ch6",
+        "diagram": {
+          "kind": "ruminant"
+        }
       },
       {
         "id": "bio_150",
         "type": "fill",
         "subject": "biology",
-        "question": "สัตว์ไม่มีกระดูกสันหลังพวกแรกที่มีทางเดินอาหารแบบสมบูรณ์ (มีปากและทวารหนัก 2 ช่องเปิด) คือสัตว์กลุ่มใด?",
+        "question": "สัตว์ไม่มีกระดูกสันหลังพวกแรกที่มีทางเดินอาหารแบบสมบูรณ์ (มีปากและทวารหนัก 2 ช่องเปิด) คือ [____]",
         "answerText": "หนอนตัวกลม (Nematode)",
         "acceptedAnswers": [
           "หนอนตัวกลม",
