@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=20261201_14">
+  <link rel="stylesheet" href="style.css?v=20261201_15">
   <!-- Critical CSS for Subject Selector and Device Mode (Bypasses any CDN cache) -->
   <style>
     .subject-bar-wrapper {
@@ -178,7 +178,7 @@
         </div>
         <div>
           <div class="logo-title">RywReviewer</div>
-          <div class="logo-subtitle">การประกอบธุรกิจ ม.5 (150 ข้อ)</div>
+          <div class="logo-subtitle">ชีววิทยา ม.5 (150 ข้อ)</div>
         </div>
       </div>
 
@@ -188,13 +188,13 @@
           <span>📝</span> <span>ทำข้อสอบ</span>
         </button>
         <button class="nav-tab-btn" data-tab="learn">
-          <span>📖</span> <span>อ่านสรุปก่อนสอบ (Learn)</span>
+          <span>📖</span> <span>สรุปก่อนสอบ</span>
         </button>
         <button class="nav-tab-btn" data-tab="flashcards">
           <span>🗂️</span> <span>แฟลชการ์ด</span>
         </button>
         <button class="nav-tab-btn" data-tab="search">
-          <span>🔍</span> <span>ค้นหาข้อสอบ</span>
+          <span>🔍</span> <span>ค้นข้อสอบ</span>
         </button>
       </nav>
 
@@ -210,11 +210,11 @@
             <div id="player-exp-fill" class="player-exp-fill" style="width: 0%;"></div>
           </div>
         </div>
-        <button id="btn-open-tutorial" class="btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.82rem;" title="ดูคู่มือวิธีใช้งานเว็บไซต์ (Tutorial)">
-          <span>📖 วิธีใช้งาน</span>
+        <button id="btn-open-tutorial" class="btn-secondary" style="padding: 0.35rem 0.55rem; font-size: 0.8rem;" title="ดูคู่มือวิธีใช้งานเว็บไซต์ (Tutorial)">
+          <span>📖 วิธีใช้</span>
         </button>
-        <button id="btn-reopen-wizard" class="btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.82rem;" title="เลือกโหมดการแสดงผล (มือถือ / คอม)">
-          <span>📱/💻 โหมดอุปกรณ์</span>
+        <button id="btn-reopen-wizard" class="btn-secondary" style="padding: 0.35rem 0.55rem; font-size: 0.8rem;" title="เลือกโหมดการแสดงผล (มือถือ / คอม)">
+          <span>📱/💻 โหมด</span>
         </button>
         <button id="theme-toggle-btn" class="icon-btn" title="สลับโหมดมืด/สว่าง">☀️</button>
         <button class="icon-btn" onclick="window.print()" title="พิมพ์ข้อสอบ (Print)">🖨️</button>
@@ -230,13 +230,13 @@
         <span>เลือกวิชา:</span>
       </div>
       <div class="subject-pills-list" id="subject-pills-list">
-        <button class="subject-pill-btn" data-subject="biology" id="subject-pill-biology" type="button" onclick="window.examApp?.switchSubject('biology')" title="ชีววิทยา ม.5: ระบบย่อยอาหารและการดูดซึม (เตรียมสอบล่าสุด)">
+        <button class="subject-pill-btn active" data-subject="biology" id="subject-pill-biology" type="button" onclick="window.examApp?.switchSubject('biology')" title="ชีววิทยา ม.5: ระบบย่อยอาหารและการดูดซึม (เตรียมสอบล่าสุด)">
           <span class="subject-pill-icon">🧬</span>
-          <span class="subject-pill-name">ชีววิทยา ม.5 (ย่อยอาหาร)</span>
+          <span class="subject-pill-name">ชีววิทยา ม.5</span>
           <span class="status-badge-upcoming" style="font-size:0.65rem; padding:0.1rem 0.4rem;">🔥 เตรียมสอบ</span>
           <span class="subject-pill-badge" id="subject-badge-biology">150 ข้อ</span>
         </button>
-        <button class="subject-pill-btn active passed" data-subject="thurakid" id="subject-pill-thurakid" type="button" onclick="window.examApp?.switchSubject('thurakid')" title="การประกอบธุรกิจ ม.5 (สอบแล้ว - คลิกทบทวนได้ 100%)">
+        <button class="subject-pill-btn passed" data-subject="thurakid" id="subject-pill-thurakid" type="button" onclick="window.examApp?.switchSubject('thurakid')" title="การประกอบธุรกิจ ม.5 (สอบแล้ว - คลิกทบทวนได้ 100%)">
           <span class="subject-pill-icon passed-icon">💼</span>
           <span class="subject-pill-name">การประกอบธุรกิจ ม.5</span>
           <span class="subject-status-tag">✓ สอบแล้ว</span>
@@ -348,7 +348,7 @@
               <div class="study-banner-title">ยังไม่มั่นใจ? อ่านสรุปบทเรียนเข้มข้นก่อนเริ่มสอบ (2 บทหลัก)</div>
               <div class="study-banner-desc">สรุปองค์กรธุรกิจ และ วงจรชีวิตธุรกิจ พร้อมตารางเปรียบเทียบและจุดเน้นข้อสอบ อ่านจบเข้าใจใน 5 นาที</div>
             </div>
-            <button class="btn-study-now" type="button">📖 เปิดอ่านสรุปก่อนสอบ →</button>
+            <span class="btn-study-now">📖 เปิดอ่านสรุปก่อนสอบ →</span>
           </div>
         </div>
 
@@ -371,7 +371,7 @@
           <span>📚</span> 1. เลือกวิชาที่ต้องการสอบ (Select Subject)
         </div>
         <div class="subject-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
-          <div class="option-card subject-card" data-subject="biology" role="button" tabindex="0" onclick="window.examApp?.switchSubject('biology')" style="border-color: rgba(16, 185, 129, 0.45);">
+          <div class="option-card subject-card active" data-subject="biology" role="button" tabindex="0" onclick="window.examApp?.switchSubject('biology')">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
               <span style="font-size: 1.6rem;">🧬</span>
               <div style="display: flex; align-items: center; gap: 0.35rem;">
@@ -392,7 +392,7 @@
             </div>
           </div>
 
-          <div class="option-card subject-card active passed-card" data-subject="thurakid" role="button" tabindex="0" onclick="window.examApp?.switchSubject('thurakid')">
+          <div class="option-card subject-card passed-card" data-subject="thurakid" role="button" tabindex="0" onclick="window.examApp?.switchSubject('thurakid')">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
               <span class="passed-icon" style="font-size: 1.6rem;">💼</span>
               <div style="display: flex; align-items: center; gap: 0.35rem;">
@@ -463,30 +463,30 @@
           <div class="option-card difficulty-card active" data-difficulty="all">
             <div class="option-card-title">
               <span>🌟 รวมทุกระดับ (All)</span>
-              <span class="badge" style="background:#eef2ff; color:#4f46e5;">150 ข้อ</span>
+              <span id="diff-badge-all" class="badge" style="background:#eef2ff; color:#4f46e5;">150 ข้อ</span>
             </div>
-            <div class="option-card-desc">สุ่มรวมครบทุกประเด็นตั้งแต่พื้นฐานจนถึงโจทย์วิเคราะห์</div>
+            <div id="diff-desc-all" class="option-card-desc">สุ่มรวมครบทุกประเด็นตั้งแต่พื้นฐานจนถึงโจทย์วิเคราะห์</div>
           </div>
           <div class="option-card difficulty-card" data-difficulty="easy">
             <div class="option-card-title">
               <span>🟢 ง่าย - พื้นฐาน (Easy)</span>
-              <span class="badge badge-easy">10 ข้อ</span>
+              <span id="diff-badge-easy" class="badge badge-easy">10 ข้อ</span>
             </div>
-            <div class="option-card-desc">ชุดที่ 1: ลักษณะธุรกิจ, เจ้าของคนเดียว, รัฐวิสาหกิจ, FTA</div>
+            <div id="diff-desc-easy" class="option-card-desc">คำนิยามหลัก โครงสร้างพื้นฐาน และคำศัพท์สำคัญ</div>
           </div>
           <div class="option-card difficulty-card" data-difficulty="normal">
             <div class="option-card-title">
               <span>🟡 ปานกลาง - ประยุกต์ (Medium)</span>
-              <span class="badge badge-normal">20 ข้อ</span>
+              <span id="diff-badge-normal" class="badge badge-normal">20 ข้อ</span>
             </div>
-            <div class="option-card-desc">ชุดที่ 2: เจาะลึกสภาพแวดล้อมธุรกิจ, หุ้นส่วน, วงจรชีวิต 4 ระยะ</div>
+            <div id="diff-desc-normal" class="option-card-desc">กลไกการทำงาน เปรียบเทียบ และเติมคำศัพท์หลัก</div>
           </div>
           <div class="option-card difficulty-card" data-difficulty="hard">
             <div class="option-card-title">
               <span>🔴 ยาก - ครอบคลุม (Hard)</span>
-              <span class="badge badge-hard">20 ข้อ</span>
+              <span id="diff-badge-hard" class="badge badge-hard">20 ข้อ</span>
             </div>
-            <div class="option-card-desc">ชุดที่ 3: ทบทวนครอบคลุมทุกประเด็น วิเคราะห์โจทย์เชิงลึก</div>
+            <div id="diff-desc-hard" class="option-card-desc">วิเคราะห์เจาะลึก รายละเอียดแผนภาพและลำดับขั้นตอน</div>
           </div>
         </div>
 
@@ -526,7 +526,7 @@
 
         <!-- Extra Toggles -->
         <div class="section-title">
-          <span>⚙️</span> 5. ตัวเลือกเพิ่มเติม
+          <span>⚙️</span> 6. ตัวเลือกเพิ่มเติม
         </div>
         <div class="toggle-group">
           <div class="toggle-row">
@@ -626,7 +626,7 @@
           ⚠️ กรุณาคลิกเลือกคำตอบก่อนไปข้อถัดไปน้า
         </div>
 
-        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-muted);">
+        <div id="quiz-keyboard-hints" style="text-align: center; margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-muted);">
           💡 คีย์ลัด: กดปุ่มเลข 1, 2, 3, 4 หรือ A, B, C, D | กด Enter หรือ ลูกศร ← / → เพื่อเปลี่ยนข้อ | กด Esc เพื่อออก
         </div>
       </section>
@@ -1477,10 +1477,10 @@
             <div class="learn-cta-box" style="margin-top: 1.75rem;">
               <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.5rem;">พร้อมทบทวนประวัติศาสตร์สากลแล้วหรือยัง? 🚀</h3>
               <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-                ทดลองทำแบบทดสอบทบทวน 50 ข้อ สุ่มช้อยส์ ตรวจคำตอบทันที พร้อมจับเวลาจำลองห้องสอบจริง
+                ทดลองทำแบบทดสอบทบทวน 150 ข้อ สุ่มไม่ซ้ำรอบ ตรวจคำตอบทันที พร้อมจับเวลาจำลองห้องสอบจริง
               </p>
               <button id="btn-history-start-test-now" class="btn-primary" style="width: auto; padding: 0.85rem 2.25rem; font-size: 1.05rem;" type="button">
-                🚀 เริ่มทำแบบทดสอบประวัติศาสตร์ 50 ข้อเลย
+                🚀 เริ่มทำแบบทดสอบประวัติศาสตร์ 150 ข้อเลย
               </button>
             </div>
 
@@ -1667,7 +1667,7 @@
                     <tr>
                       <td data-label="ชนิดของเซลล์"><strong>4. <span class="bio-keyterm">Parietal cell</span> (พาริเอทัลเซลล์)</strong></td>
                       <td data-label="สารที่หลั่ง"><span class="bio-keyterm">กรดไฮโดรคลอริก (HCl)</span><br>(ปล่อย H⁺ และ Cl⁻)</td>
-                      <td data-label="หน้าที่ &amp; กลไกสำคัญ">เปลี่ยน <strong>Pepsinogen → Pepsin</strong> (active enzyme) และฆ่าเชื้อโรคในอาหาร (ภาวะเป็นกรด)</td>
+                      <td data-label="หน้าที่ &amp; กลไกสำคัญ">เปลี่ยน <strong>Pepsinogen (เพปซิโนเจน) → Pepsin (เพปซิน)</strong> และฆ่าเชื้อโรคในอาหาร (ภาวะเป็นกรด)</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1676,7 +1676,7 @@
               <div class="learn-step-flow">
                 <span class="learn-flow-node">1. Chief cell หลั่ง <strong>Pepsinogen</strong> + Parietal cell หลั่ง <strong>HCl</strong></span>
                 <span class="learn-flow-arrow">→</span>
-                <span class="learn-flow-node">2. HCl เปลี่ยน Pepsinogen → <span class="bio-keyterm">Pepsin</span></span>
+                <span class="learn-flow-node">2. HCl เปลี่ยน Pepsinogen → <span class="bio-keyterm">เพปซิน (Pepsin)</span></span>
                 <span class="learn-flow-arrow">→</span>
                 <span class="learn-flow-node">3. Pepsin กระตุ้น Pepsinogen อื่นต่อ (Chain reaction!)</span>
                 <span class="learn-flow-arrow">→</span>
@@ -2058,12 +2058,12 @@
     <div id="tab-view-search" style="display: none;">
       <section class="glass-card">
         <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 0.4rem;">🔍 คลังค้นหาข้อสอบ & เฉลยละเอียด</h2>
-        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
-          ค้นหาข้อสอบจากคำสำคัญ (เช่น AFTA, รัฐวิสาหกิจ, ยาสูบ, วงจรชีวิต) เพื่อดูแนวข้อสอบและคำอธิบาย
+        <p id="search-tab-desc" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+          ค้นหาข้อสอบจากคำสำคัญในวิชาปัจจุบัน เพื่อดูแนวข้อสอบและคำอธิบายเฉลยละเอียด
         </p>
 
         <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
-          <input type="text" id="search-input" placeholder="พิมพ์คำค้นหา เช่น รัฐวิสาหกิจ, ห้างหุ้นส่วน, FTA..." 
+          <input type="text" id="search-input" placeholder="พิมพ์คำค้นหา เช่น วิลลัส, กระเพาะ, Rumen, ไคโลไมครอน..." 
             style="flex: 1; min-width: 200px; padding: 0.75rem 1rem; border: 2px solid var(--card-border); border-radius: var(--radius-sm); font-family: inherit; font-size: 1rem; background: transparent; color: var(--text-main);">
           
           <select id="search-difficulty-filter" style="padding: 0.75rem 1rem; border: 2px solid var(--card-border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.95rem; background: var(--card-bg); color: var(--text-main);">
@@ -2441,8 +2441,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="questions_data.js?v=20261201_14"></script>
-  <script src="app.js?v=20261201_14"></script>
+  <script src="questions_data.js?v=20261201_15"></script>
+  <script src="app.js?v=20261201_15"></script>
   <!-- ================= EXPAND SUBJECT / LESSON MODAL ================= -->
   <div id="expand-subject-modal" class="wizard-modal-backdrop" style="display: none;">
     <div class="wizard-card" style="max-width: 540px;">

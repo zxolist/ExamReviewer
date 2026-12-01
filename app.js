@@ -14,6 +14,10 @@ class ExamApp {
       Object.assign(this.subjectsData, customSub);
     } catch (e) {}
 
+    if (!localStorage.getItem('rywreviewer_bio_init') && this.subjectsData.biology) {
+      localStorage.setItem('rywreviewer_bio_init', '1');
+      localStorage.setItem('rywreviewer_active_subject', 'biology');
+    }
     this.currentSubject = localStorage.getItem('rywreviewer_active_subject') || (this.subjectsData.biology ? 'biology' : 'thurakid');
     if (!this.subjectsData[this.currentSubject]) this.currentSubject = this.subjectsData.biology ? 'biology' : 'thurakid';
     this.currentLesson = 'all';
@@ -776,12 +780,10 @@ class ExamApp {
     if (this.tabViewLearn) this.tabViewLearn.style.display = (tab === 'learn' || tab === 'cheatsheet') ? 'block' : 'none';
     this.tabViewSearch.style.display = tab === 'search' ? 'block' : 'none';
 
-    // Show upper stats only when in quiz and quiz screen is visible
-    if (tab === 'quiz' && this.screenQuiz.style.display === 'block') {
-      this.upperStatsBar.style.display = 'block';
-    } else {
-      this.upperStatsBar.style.display = 'none';
-    }
+    // Show upper stats & active quiz body flag only when in active quiz
+    const inQuiz = tab === 'quiz' && this.screenQuiz.style.display === 'block';
+    this.upperStatsBar.style.display = inQuiz ? 'block' : 'none';
+    document.body.classList.toggle('in-active-quiz', inQuiz);
 
     if (tab === 'flashcards') {
       this.renderFlashcard();
@@ -1053,6 +1055,7 @@ class ExamApp {
     this.screenResult.style.display = 'none';
     this.screenQuiz.style.display = 'block';
     this.upperStatsBar.style.display = 'block';
+    document.body.classList.add('in-active-quiz');
 
     this.updateUpperStats();
     this.renderQuestion();
@@ -1268,6 +1271,13 @@ class ExamApp {
 
     if (this.navHintBox) {
       this.navHintBox.style.display = 'none';
+    }
+
+    const kbHints = document.getElementById('quiz-keyboard-hints');
+    if (kbHints) {
+      kbHints.textContent = isFill
+        ? '💡 คีย์ลัด: พิมพ์คำตอบแล้วกด Enter เพื่อตรวจ / กด Enter อีกครั้งเพื่อไปข้อถัดไป | กด Esc เพื่อออก'
+        : '💡 คีย์ลัด: กดปุ่มเลข 1, 2, 3, 4 หรือ A, B, C, D | กด Enter หรือ ลูกศร ← / → เพื่อเปลี่ยนข้อ | กด Esc เพื่อออก';
     }
 
     this.updateUpperStats();
@@ -1644,6 +1654,7 @@ class ExamApp {
   showResultScreen() {
     this.screenQuiz.style.display = 'none';
     this.upperStatsBar.style.display = 'none';
+    document.body.classList.remove('in-active-quiz');
     this.screenResult.style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -1910,6 +1921,7 @@ class ExamApp {
     this.screenResult.style.display = 'none';
     this.screenQuiz.style.display = 'none';
     this.upperStatsBar.style.display = 'none';
+    document.body.classList.remove('in-active-quiz');
     this.screenSetup.style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2095,13 +2107,13 @@ class ExamApp {
       return;
     }
 
-    container.innerHTML = filtered.map(q => `
+    container.innerHTML = filtered.map((q, idx) => `
       <div class="review-item" style="border-left: 4px solid var(--primary); margin-bottom: 0.85rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
           <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">${q.category}</span>
           <span class="badge badge-${q.difficulty}">${q.difficulty_label}</span>
         </div>
-        <div style="font-weight:700; font-size:1rem; margin-bottom:0.5rem;">ข้อที่ ${q.id}. ${q.question}</div>
+        <div style="font-weight:700; font-size:1rem; margin-bottom:0.5rem;">ข้อที่ ${idx + 1}. ${q.question}</div>
         <div style="background:rgba(16,185,129,0.1); color:#059669; padding:0.5rem 0.75rem; border-radius:8px; font-weight:700; font-size:0.95rem; margin-bottom:0.4rem;">
           ${q.type === 'fill' ? `✓ เติมคำ: ${q.answerText}` : `✓ เฉลย: ${q.answer_letter}. ${q.choices[q.answer]}`}
         </div>
@@ -2360,6 +2372,52 @@ class ExamApp {
       }
     }
 
+    // Update Difficulty cards dynamically for active subject
+    const allQ = this.allQuestions;
+    const dAll = document.getElementById('diff-badge-all');
+    const dEasy = document.getElementById('diff-badge-easy');
+    const dNorm = document.getElementById('diff-badge-normal');
+    const dHard = document.getElementById('diff-badge-hard');
+    if (dAll) dAll.textContent = `${allQ.length} ข้อ`;
+    if (dEasy) dEasy.textContent = `${allQ.filter(q => q.difficulty === 'easy').length} ข้อ`;
+    if (dNorm) dNorm.textContent = `${allQ.filter(q => q.difficulty === 'normal').length} ข้อ`;
+    if (dHard) dHard.textContent = `${allQ.filter(q => q.difficulty === 'hard').length} ข้อ`;
+
+    const descEasy = document.getElementById('diff-desc-easy');
+    const descNorm = document.getElementById('diff-desc-normal');
+    const descHard = document.getElementById('diff-desc-hard');
+    if (descEasy && descNorm && descHard) {
+      if (subjectId === 'biology') {
+        descEasy.textContent = 'คำนิยามหลัก ฟัน ต่อมน้ำลาย เซลล์กระเพาะ วิลลัส & สัตว์พื้นฐาน';
+        descNorm.textContent = 'กลไกเอนไซม์ การดูดซึม ลำไส้ใหญ่ ไมโครไบโอม & เติมคำศัพท์สำคัญ';
+        descHard.textContent = 'กลไกระดับเซลล์ ลำดับขั้นตอนย่อยโปรตีน/ไขมัน & สัตว์เคี้ยวเอื้อง';
+      } else if (subjectId === 'history') {
+        descEasy.textContent = 'การนับเวลา สูตรเทียบศักราช (พ.ศ./ค.ศ.) & ยุคสมัยพื้นฐาน';
+        descNorm.textContent = 'แหล่งโบราณคดี อารยธรรมลุ่มแม่น้ำ และราชวงศ์จีนสำคัญ';
+        descHard.textContent = 'วิเคราะห์เหตุการณ์ประวัติศาสตร์จีนสมัยใหม่และคำถามเชิงลึก';
+      } else {
+        descEasy.textContent = 'ลักษณะธุรกิจ เจ้าของคนเดียว รัฐวิสาหกิจ และสหกรณ์พื้นฐาน';
+        descNorm.textContent = 'สภาพแวดล้อมธุรกิจ หุ้นส่วน บริษัท และวงจรชีวิตธุรกิจ 4 ระยะ';
+        descHard.textContent = 'วิเคราะห์กรณีศึกษา กลยุทธ์ PLC และการบริหารองค์กรเชิงลึก';
+      }
+    }
+
+    // Update Search Bank copy dynamically for active subject
+    const searchDesc = document.getElementById('search-tab-desc');
+    const searchInput = document.getElementById('search-input');
+    if (searchDesc && searchInput) {
+      if (subjectId === 'biology') {
+        searchDesc.textContent = 'ค้นหาข้อสอบชีววิทยาจากคำสำคัญ (เช่น วิลลัส, ไคโลไมครอน, Parietal, Rumen, เอนไซม์) เพื่อดูเฉลยละเอียด';
+        searchInput.placeholder = 'พิมพ์คำค้นหา เช่น วิลลัส, Trypsin, กระเพาะ, Rumen...';
+      } else if (subjectId === 'history') {
+        searchDesc.textContent = 'ค้นหาข้อสอบประวัติศาสตร์สากลจากคำสำคัญ (เช่น จิ๋นซี, พ.ศ., ซ่ง, นานกิง) เพื่อดูเฉลยละเอียด';
+        searchInput.placeholder = 'พิมพ์คำค้นหา เช่น พ.ศ., ราชวงศ์ฮั่น, จิ๋นซี, สงครามฝิ่น...';
+      } else {
+        searchDesc.textContent = 'ค้นหาข้อสอบธุรกิจจากคำสำคัญ (เช่น รัฐวิสาหกิจ, หุ้นส่วน, SWOT, วงจรชีวิต) เพื่อดูเฉลยละเอียด';
+        searchInput.placeholder = 'พิมพ์คำค้นหา เช่น รัฐวิสาหกิจ, ห้างหุ้นส่วน, SWOT...';
+      }
+    }
+
     // Render Lesson Pills
     this.renderLessonPills();
 
@@ -2424,7 +2482,7 @@ class ExamApp {
       if (title) title.textContent = 'สรุปเข้มชีววิทยา: การย่อยอาหารและการดูดซึมในคนและสัตว์';
       if (sub) sub.textContent = 'เจาะลึกปาก/ฟัน/ต่อมน้ำลาย, กระเพาะ 4 เซลล์, เอนไซม์ลำไส้เล็ก, วิลลัส/การดูดซึม, ลำไส้ใหญ่, สัตว์เซลล์เดียว & สัตว์เคี้ยวเอื้อง 4 ห้อง';
       const searchBox = document.getElementById('learn-search-box');
-      if (searchBox) searchBox.placeholder = '🔍 ค้นหาคำสำคัญ เช่น วิลลัส, ไคโลไมครอน, Parietal cell, Rumen, ทริปซิน...';
+      if (searchBox) searchBox.placeholder = 'ค้นหาคำสำคัญ เช่น วิลลัส, ไคโลไมครอน, Parietal cell, Rumen, เพปซิน...';
       if (pillsContainer) {
         pillsContainer.innerHTML = `
           <button class="learn-filter-btn active" data-chapter="all">🌟 เนื้อหาทั้งหมด (6 บท)</button>
@@ -2453,7 +2511,7 @@ class ExamApp {
       if (title) title.textContent = 'สรุปเข้มก่อนสอบ: เวลา ยุคสมัย และอารยธรรมจีน';
       if (sub) sub.textContent = 'สูตรเทียบ 6 ศักราชสำคัญ, ยุคก่อนประวัติศาสตร์ vs ประวัติศาสตร์, สรุป 11 ราชวงศ์จีน และแนวข้อสอบจริง 12 ข้อ';
       const searchBox = document.getElementById('learn-search-box');
-      if (searchBox) searchBox.placeholder = '🔍 ค้นหาคำสำคัญ เช่น จิ๋นซี, ฮ่องกง, พ.ศ., มาร์โค โปโล, ขงจื๊อ...';
+      if (searchBox) searchBox.placeholder = 'ค้นหาคำสำคัญ เช่น จิ๋นซี, ฮ่องกง, พ.ศ., มาร์โค โปโล, ขงจื๊อ...';
       if (pillsContainer) {
         pillsContainer.innerHTML = `
           <button class="learn-filter-btn active" data-chapter="all">🌟 เนื้อหาทั้งหมด</button>
@@ -2479,7 +2537,7 @@ class ExamApp {
       if (title) title.textContent = 'สรุปเนื้อหาเข้มข้น: องค์กรธุรกิจ และ วงจรชีวิตธุรกิจ';
       if (sub) sub.textContent = 'รวบรวมประเด็นหลัก คำจำกัดความ จุดเน้นข้อสอบ และตารางเปรียบเทียบครบถ้วนตามบทเรียน อ่านจบเข้าใจได้ใน 5-10 นาที';
       const searchBox = document.getElementById('learn-search-box');
-      if (searchBox) searchBox.placeholder = '🔍 ค้นหาคำสำคัญ เช่น รัฐวิสาหกิจ, ห้างหุ้นส่วน, SWOT, 4 ระยะ...';
+      if (searchBox) searchBox.placeholder = 'ค้นหาคำสำคัญ เช่น รัฐวิสาหกิจ, ห้างหุ้นส่วน, SWOT, 4 ระยะ...';
       if (pillsContainer) {
         pillsContainer.innerHTML = `
           <button class="learn-filter-btn active" data-chapter="all">🌟 เนื้อหาทั้งหมด</button>

@@ -119,13 +119,13 @@ body {
 }
 
 .header-container {
-  max-width: 1040px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0.65rem 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
 
 .logo-group {
@@ -223,15 +223,15 @@ body {
   background: transparent;
   border: none;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-muted);
-  padding: 0.45rem 0.8rem;
+  padding: 0.4rem 0.68rem;
   border-radius: 9px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   transition: all 0.2s ease;
   flex-shrink: 0;
 }
@@ -1388,14 +1388,14 @@ input:checked + .slider:before {
 }
 
 .cute-mascot-badge {
-  width: 84px;
-  height: 84px;
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
-  margin: -60px auto 1rem auto;
+  margin: 0 auto 0.85rem auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.75rem;
+  font-size: 2.5rem;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
@@ -2150,6 +2150,8 @@ input:checked + .slider:before {
 
 .learn-search-bar input {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   background: transparent;
   border: none;
   font-family: inherit;
@@ -2436,12 +2438,12 @@ input:checked + .slider:before {
 }
 
 .subject-bar-container {
-  max-width: 1040px;
+  max-width: 1240px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
 .subject-bar-label {
@@ -2457,11 +2459,9 @@ input:checked + .slider:before {
 .subject-pills-list {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 0.45rem;
   padding: 4px 2px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
 }
 .subject-pills-list::-webkit-scrollbar {
   display: none;
@@ -2729,11 +2729,12 @@ body.pc-ui .app-main {
   transition: width 0.3s ease;
 }
 
-/* Floating EXP Toast */
+/* Floating EXP Toast (Positioned at bottom-right so it never blocks quiz header buttons) */
 .exp-floating-toast {
   position: fixed;
-  top: 75px;
-  right: 20px;
+  top: auto;
+  bottom: 76px;
+  right: 16px;
   background: linear-gradient(135deg, #6366f1, #8b5cf6);
   color: #ffffff;
   padding: 0.5rem 1rem;
@@ -3260,7 +3261,27 @@ body.pc-ui .app-main {
 
   /* Reclaim Screen Space: Reduce nested padding so content doesn't squeeze */
   .app-main {
-    padding: 0.65rem 0.5rem 5.5rem 0.5rem !important;
+    padding: 0.65rem 0.5rem 6.5rem 0.5rem !important;
+  }
+  .subject-pills-list {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+  .subject-pills-list::-webkit-scrollbar {
+    display: none !important;
+  }
+  body.in-active-quiz .mobile-bottom-nav {
+    display: none !important;
+  }
+  #btn-palette-toggle,
+  .btn-home-nav,
+  .btn-exit {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  #btn-exit-tool {
+    display: none !important;
   }
   .glass-card {
     padding: 1rem 0.75rem !important;
@@ -3673,7 +3694,7 @@ body.pc-ui .app-main {
         </div>
         <div>
           <div class="logo-title">RywReviewer</div>
-          <div class="logo-subtitle">การประกอบธุรกิจ ม.5 (150 ข้อ)</div>
+          <div class="logo-subtitle">ชีววิทยา ม.5 (150 ข้อ)</div>
         </div>
       </div>
 
@@ -3683,13 +3704,13 @@ body.pc-ui .app-main {
           <span>📝</span> <span>ทำข้อสอบ</span>
         </button>
         <button class="nav-tab-btn" data-tab="learn">
-          <span>📖</span> <span>อ่านสรุปก่อนสอบ (Learn)</span>
+          <span>📖</span> <span>สรุปก่อนสอบ</span>
         </button>
         <button class="nav-tab-btn" data-tab="flashcards">
           <span>🗂️</span> <span>แฟลชการ์ด</span>
         </button>
         <button class="nav-tab-btn" data-tab="search">
-          <span>🔍</span> <span>ค้นหาข้อสอบ</span>
+          <span>🔍</span> <span>ค้นข้อสอบ</span>
         </button>
       </nav>
 
@@ -3705,11 +3726,11 @@ body.pc-ui .app-main {
             <div id="player-exp-fill" class="player-exp-fill" style="width: 0%;"></div>
           </div>
         </div>
-        <button id="btn-open-tutorial" class="btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.82rem;" title="ดูคู่มือวิธีใช้งานเว็บไซต์ (Tutorial)">
-          <span>📖 วิธีใช้งาน</span>
+        <button id="btn-open-tutorial" class="btn-secondary" style="padding: 0.35rem 0.55rem; font-size: 0.8rem;" title="ดูคู่มือวิธีใช้งานเว็บไซต์ (Tutorial)">
+          <span>📖 วิธีใช้</span>
         </button>
-        <button id="btn-reopen-wizard" class="btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.82rem;" title="เลือกโหมดการแสดงผล (มือถือ / คอม)">
-          <span>📱/💻 โหมดอุปกรณ์</span>
+        <button id="btn-reopen-wizard" class="btn-secondary" style="padding: 0.35rem 0.55rem; font-size: 0.8rem;" title="เลือกโหมดการแสดงผล (มือถือ / คอม)">
+          <span>📱/💻 โหมด</span>
         </button>
         <button id="theme-toggle-btn" class="icon-btn" title="สลับโหมดมืด/สว่าง">☀️</button>
         <button class="icon-btn" onclick="window.print()" title="พิมพ์ข้อสอบ (Print)">🖨️</button>
@@ -3725,13 +3746,13 @@ body.pc-ui .app-main {
         <span>เลือกวิชา:</span>
       </div>
       <div class="subject-pills-list" id="subject-pills-list">
-        <button class="subject-pill-btn" data-subject="biology" id="subject-pill-biology" type="button" onclick="window.examApp?.switchSubject('biology')" title="ชีววิทยา ม.5: ระบบย่อยอาหารและการดูดซึม (เตรียมสอบล่าสุด)">
+        <button class="subject-pill-btn active" data-subject="biology" id="subject-pill-biology" type="button" onclick="window.examApp?.switchSubject('biology')" title="ชีววิทยา ม.5: ระบบย่อยอาหารและการดูดซึม (เตรียมสอบล่าสุด)">
           <span class="subject-pill-icon">🧬</span>
-          <span class="subject-pill-name">ชีววิทยา ม.5 (ย่อยอาหาร)</span>
+          <span class="subject-pill-name">ชีววิทยา ม.5</span>
           <span class="status-badge-upcoming" style="font-size:0.65rem; padding:0.1rem 0.4rem;">🔥 เตรียมสอบ</span>
           <span class="subject-pill-badge" id="subject-badge-biology">150 ข้อ</span>
         </button>
-        <button class="subject-pill-btn active passed" data-subject="thurakid" id="subject-pill-thurakid" type="button" onclick="window.examApp?.switchSubject('thurakid')" title="การประกอบธุรกิจ ม.5 (สอบแล้ว - คลิกทบทวนได้ 100%)">
+        <button class="subject-pill-btn passed" data-subject="thurakid" id="subject-pill-thurakid" type="button" onclick="window.examApp?.switchSubject('thurakid')" title="การประกอบธุรกิจ ม.5 (สอบแล้ว - คลิกทบทวนได้ 100%)">
           <span class="subject-pill-icon passed-icon">💼</span>
           <span class="subject-pill-name">การประกอบธุรกิจ ม.5</span>
           <span class="subject-status-tag">✓ สอบแล้ว</span>
@@ -3843,7 +3864,7 @@ body.pc-ui .app-main {
               <div class="study-banner-title">ยังไม่มั่นใจ? อ่านสรุปบทเรียนเข้มข้นก่อนเริ่มสอบ (2 บทหลัก)</div>
               <div class="study-banner-desc">สรุปองค์กรธุรกิจ และ วงจรชีวิตธุรกิจ พร้อมตารางเปรียบเทียบและจุดเน้นข้อสอบ อ่านจบเข้าใจใน 5 นาที</div>
             </div>
-            <button class="btn-study-now" type="button">📖 เปิดอ่านสรุปก่อนสอบ →</button>
+            <span class="btn-study-now">📖 เปิดอ่านสรุปก่อนสอบ →</span>
           </div>
         </div>
 
@@ -3866,7 +3887,7 @@ body.pc-ui .app-main {
           <span>📚</span> 1. เลือกวิชาที่ต้องการสอบ (Select Subject)
         </div>
         <div class="subject-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
-          <div class="option-card subject-card" data-subject="biology" role="button" tabindex="0" onclick="window.examApp?.switchSubject('biology')" style="border-color: rgba(16, 185, 129, 0.45);">
+          <div class="option-card subject-card active" data-subject="biology" role="button" tabindex="0" onclick="window.examApp?.switchSubject('biology')">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
               <span style="font-size: 1.6rem;">🧬</span>
               <div style="display: flex; align-items: center; gap: 0.35rem;">
@@ -3887,7 +3908,7 @@ body.pc-ui .app-main {
             </div>
           </div>
 
-          <div class="option-card subject-card active passed-card" data-subject="thurakid" role="button" tabindex="0" onclick="window.examApp?.switchSubject('thurakid')">
+          <div class="option-card subject-card passed-card" data-subject="thurakid" role="button" tabindex="0" onclick="window.examApp?.switchSubject('thurakid')">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
               <span class="passed-icon" style="font-size: 1.6rem;">💼</span>
               <div style="display: flex; align-items: center; gap: 0.35rem;">
@@ -3958,30 +3979,30 @@ body.pc-ui .app-main {
           <div class="option-card difficulty-card active" data-difficulty="all">
             <div class="option-card-title">
               <span>🌟 รวมทุกระดับ (All)</span>
-              <span class="badge" style="background:#eef2ff; color:#4f46e5;">150 ข้อ</span>
+              <span id="diff-badge-all" class="badge" style="background:#eef2ff; color:#4f46e5;">150 ข้อ</span>
             </div>
-            <div class="option-card-desc">สุ่มรวมครบทุกประเด็นตั้งแต่พื้นฐานจนถึงโจทย์วิเคราะห์</div>
+            <div id="diff-desc-all" class="option-card-desc">สุ่มรวมครบทุกประเด็นตั้งแต่พื้นฐานจนถึงโจทย์วิเคราะห์</div>
           </div>
           <div class="option-card difficulty-card" data-difficulty="easy">
             <div class="option-card-title">
               <span>🟢 ง่าย - พื้นฐาน (Easy)</span>
-              <span class="badge badge-easy">10 ข้อ</span>
+              <span id="diff-badge-easy" class="badge badge-easy">10 ข้อ</span>
             </div>
-            <div class="option-card-desc">ชุดที่ 1: ลักษณะธุรกิจ, เจ้าของคนเดียว, รัฐวิสาหกิจ, FTA</div>
+            <div id="diff-desc-easy" class="option-card-desc">คำนิยามหลัก โครงสร้างพื้นฐาน และคำศัพท์สำคัญ</div>
           </div>
           <div class="option-card difficulty-card" data-difficulty="normal">
             <div class="option-card-title">
               <span>🟡 ปานกลาง - ประยุกต์ (Medium)</span>
-              <span class="badge badge-normal">20 ข้อ</span>
+              <span id="diff-badge-normal" class="badge badge-normal">20 ข้อ</span>
             </div>
-            <div class="option-card-desc">ชุดที่ 2: เจาะลึกสภาพแวดล้อมธุรกิจ, หุ้นส่วน, วงจรชีวิต 4 ระยะ</div>
+            <div id="diff-desc-normal" class="option-card-desc">กลไกการทำงาน เปรียบเทียบ และเติมคำศัพท์หลัก</div>
           </div>
           <div class="option-card difficulty-card" data-difficulty="hard">
             <div class="option-card-title">
               <span>🔴 ยาก - ครอบคลุม (Hard)</span>
-              <span class="badge badge-hard">20 ข้อ</span>
+              <span id="diff-badge-hard" class="badge badge-hard">20 ข้อ</span>
             </div>
-            <div class="option-card-desc">ชุดที่ 3: ทบทวนครอบคลุมทุกประเด็น วิเคราะห์โจทย์เชิงลึก</div>
+            <div id="diff-desc-hard" class="option-card-desc">วิเคราะห์เจาะลึก รายละเอียดแผนภาพและลำดับขั้นตอน</div>
           </div>
         </div>
 
@@ -4021,7 +4042,7 @@ body.pc-ui .app-main {
 
         <!-- Extra Toggles -->
         <div class="section-title">
-          <span>⚙️</span> 5. ตัวเลือกเพิ่มเติม
+          <span>⚙️</span> 6. ตัวเลือกเพิ่มเติม
         </div>
         <div class="toggle-group">
           <div class="toggle-row">
@@ -4121,7 +4142,7 @@ body.pc-ui .app-main {
           ⚠️ กรุณาคลิกเลือกคำตอบก่อนไปข้อถัดไปน้า
         </div>
 
-        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-muted);">
+        <div id="quiz-keyboard-hints" style="text-align: center; margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-muted);">
           💡 คีย์ลัด: กดปุ่มเลข 1, 2, 3, 4 หรือ A, B, C, D | กด Enter หรือ ลูกศร ← / → เพื่อเปลี่ยนข้อ | กด Esc เพื่อออก
         </div>
       </section>
@@ -4972,10 +4993,10 @@ body.pc-ui .app-main {
             <div class="learn-cta-box" style="margin-top: 1.75rem;">
               <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.5rem;">พร้อมทบทวนประวัติศาสตร์สากลแล้วหรือยัง? 🚀</h3>
               <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-                ทดลองทำแบบทดสอบทบทวน 50 ข้อ สุ่มช้อยส์ ตรวจคำตอบทันที พร้อมจับเวลาจำลองห้องสอบจริง
+                ทดลองทำแบบทดสอบทบทวน 150 ข้อ สุ่มไม่ซ้ำรอบ ตรวจคำตอบทันที พร้อมจับเวลาจำลองห้องสอบจริง
               </p>
               <button id="btn-history-start-test-now" class="btn-primary" style="width: auto; padding: 0.85rem 2.25rem; font-size: 1.05rem;" type="button">
-                🚀 เริ่มทำแบบทดสอบประวัติศาสตร์ 50 ข้อเลย
+                🚀 เริ่มทำแบบทดสอบประวัติศาสตร์ 150 ข้อเลย
               </button>
             </div>
 
@@ -5162,7 +5183,7 @@ body.pc-ui .app-main {
                     <tr>
                       <td data-label="ชนิดของเซลล์"><strong>4. <span class="bio-keyterm">Parietal cell</span> (พาริเอทัลเซลล์)</strong></td>
                       <td data-label="สารที่หลั่ง"><span class="bio-keyterm">กรดไฮโดรคลอริก (HCl)</span><br>(ปล่อย H⁺ และ Cl⁻)</td>
-                      <td data-label="หน้าที่ &amp; กลไกสำคัญ">เปลี่ยน <strong>Pepsinogen → Pepsin</strong> (active enzyme) และฆ่าเชื้อโรคในอาหาร (ภาวะเป็นกรด)</td>
+                      <td data-label="หน้าที่ &amp; กลไกสำคัญ">เปลี่ยน <strong>Pepsinogen (เพปซิโนเจน) → Pepsin (เพปซิน)</strong> และฆ่าเชื้อโรคในอาหาร (ภาวะเป็นกรด)</td>
                     </tr>
                   </tbody>
                 </table>
@@ -5171,7 +5192,7 @@ body.pc-ui .app-main {
               <div class="learn-step-flow">
                 <span class="learn-flow-node">1. Chief cell หลั่ง <strong>Pepsinogen</strong> + Parietal cell หลั่ง <strong>HCl</strong></span>
                 <span class="learn-flow-arrow">→</span>
-                <span class="learn-flow-node">2. HCl เปลี่ยน Pepsinogen → <span class="bio-keyterm">Pepsin</span></span>
+                <span class="learn-flow-node">2. HCl เปลี่ยน Pepsinogen → <span class="bio-keyterm">เพปซิน (Pepsin)</span></span>
                 <span class="learn-flow-arrow">→</span>
                 <span class="learn-flow-node">3. Pepsin กระตุ้น Pepsinogen อื่นต่อ (Chain reaction!)</span>
                 <span class="learn-flow-arrow">→</span>
@@ -5553,12 +5574,12 @@ body.pc-ui .app-main {
     <div id="tab-view-search" style="display: none;">
       <section class="glass-card">
         <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 0.4rem;">🔍 คลังค้นหาข้อสอบ & เฉลยละเอียด</h2>
-        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
-          ค้นหาข้อสอบจากคำสำคัญ (เช่น AFTA, รัฐวิสาหกิจ, ยาสูบ, วงจรชีวิต) เพื่อดูแนวข้อสอบและคำอธิบาย
+        <p id="search-tab-desc" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+          ค้นหาข้อสอบจากคำสำคัญในวิชาปัจจุบัน เพื่อดูแนวข้อสอบและคำอธิบายเฉลยละเอียด
         </p>
 
         <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
-          <input type="text" id="search-input" placeholder="พิมพ์คำค้นหา เช่น รัฐวิสาหกิจ, ห้างหุ้นส่วน, FTA..." 
+          <input type="text" id="search-input" placeholder="พิมพ์คำค้นหา เช่น วิลลัส, กระเพาะ, Rumen, ไคโลไมครอน..." 
             style="flex: 1; min-width: 200px; padding: 0.75rem 1rem; border: 2px solid var(--card-border); border-radius: var(--radius-sm); font-family: inherit; font-size: 1rem; background: transparent; color: var(--text-main);">
           
           <select id="search-difficulty-filter" style="padding: 0.75rem 1rem; border: 2px solid var(--card-border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.95rem; background: var(--card-bg); color: var(--text-main);">
@@ -16421,6 +16442,10 @@ class ExamApp {
       Object.assign(this.subjectsData, customSub);
     } catch (e) {}
 
+    if (!localStorage.getItem('rywreviewer_bio_init') && this.subjectsData.biology) {
+      localStorage.setItem('rywreviewer_bio_init', '1');
+      localStorage.setItem('rywreviewer_active_subject', 'biology');
+    }
     this.currentSubject = localStorage.getItem('rywreviewer_active_subject') || (this.subjectsData.biology ? 'biology' : 'thurakid');
     if (!this.subjectsData[this.currentSubject]) this.currentSubject = this.subjectsData.biology ? 'biology' : 'thurakid';
     this.currentLesson = 'all';
@@ -17183,12 +17208,10 @@ class ExamApp {
     if (this.tabViewLearn) this.tabViewLearn.style.display = (tab === 'learn' || tab === 'cheatsheet') ? 'block' : 'none';
     this.tabViewSearch.style.display = tab === 'search' ? 'block' : 'none';
 
-    // Show upper stats only when in quiz and quiz screen is visible
-    if (tab === 'quiz' && this.screenQuiz.style.display === 'block') {
-      this.upperStatsBar.style.display = 'block';
-    } else {
-      this.upperStatsBar.style.display = 'none';
-    }
+    // Show upper stats & active quiz body flag only when in active quiz
+    const inQuiz = tab === 'quiz' && this.screenQuiz.style.display === 'block';
+    this.upperStatsBar.style.display = inQuiz ? 'block' : 'none';
+    document.body.classList.toggle('in-active-quiz', inQuiz);
 
     if (tab === 'flashcards') {
       this.renderFlashcard();
@@ -17460,6 +17483,7 @@ class ExamApp {
     this.screenResult.style.display = 'none';
     this.screenQuiz.style.display = 'block';
     this.upperStatsBar.style.display = 'block';
+    document.body.classList.add('in-active-quiz');
 
     this.updateUpperStats();
     this.renderQuestion();
@@ -17675,6 +17699,13 @@ class ExamApp {
 
     if (this.navHintBox) {
       this.navHintBox.style.display = 'none';
+    }
+
+    const kbHints = document.getElementById('quiz-keyboard-hints');
+    if (kbHints) {
+      kbHints.textContent = isFill
+        ? '💡 คีย์ลัด: พิมพ์คำตอบแล้วกด Enter เพื่อตรวจ / กด Enter อีกครั้งเพื่อไปข้อถัดไป | กด Esc เพื่อออก'
+        : '💡 คีย์ลัด: กดปุ่มเลข 1, 2, 3, 4 หรือ A, B, C, D | กด Enter หรือ ลูกศร ← / → เพื่อเปลี่ยนข้อ | กด Esc เพื่อออก';
     }
 
     this.updateUpperStats();
@@ -18051,6 +18082,7 @@ class ExamApp {
   showResultScreen() {
     this.screenQuiz.style.display = 'none';
     this.upperStatsBar.style.display = 'none';
+    document.body.classList.remove('in-active-quiz');
     this.screenResult.style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -18317,6 +18349,7 @@ class ExamApp {
     this.screenResult.style.display = 'none';
     this.screenQuiz.style.display = 'none';
     this.upperStatsBar.style.display = 'none';
+    document.body.classList.remove('in-active-quiz');
     this.screenSetup.style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -18502,13 +18535,13 @@ class ExamApp {
       return;
     }
 
-    container.innerHTML = filtered.map(q => `
+    container.innerHTML = filtered.map((q, idx) => `
       <div class="review-item" style="border-left: 4px solid var(--primary); margin-bottom: 0.85rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
           <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">${q.category}</span>
           <span class="badge badge-${q.difficulty}">${q.difficulty_label}</span>
         </div>
-        <div style="font-weight:700; font-size:1rem; margin-bottom:0.5rem;">ข้อที่ ${q.id}. ${q.question}</div>
+        <div style="font-weight:700; font-size:1rem; margin-bottom:0.5rem;">ข้อที่ ${idx + 1}. ${q.question}</div>
         <div style="background:rgba(16,185,129,0.1); color:#059669; padding:0.5rem 0.75rem; border-radius:8px; font-weight:700; font-size:0.95rem; margin-bottom:0.4rem;">
           ${q.type === 'fill' ? `✓ เติมคำ: ${q.answerText}` : `✓ เฉลย: ${q.answer_letter}. ${q.choices[q.answer]}`}
         </div>
@@ -18767,6 +18800,52 @@ class ExamApp {
       }
     }
 
+    // Update Difficulty cards dynamically for active subject
+    const allQ = this.allQuestions;
+    const dAll = document.getElementById('diff-badge-all');
+    const dEasy = document.getElementById('diff-badge-easy');
+    const dNorm = document.getElementById('diff-badge-normal');
+    const dHard = document.getElementById('diff-badge-hard');
+    if (dAll) dAll.textContent = `${allQ.length} ข้อ`;
+    if (dEasy) dEasy.textContent = `${allQ.filter(q => q.difficulty === 'easy').length} ข้อ`;
+    if (dNorm) dNorm.textContent = `${allQ.filter(q => q.difficulty === 'normal').length} ข้อ`;
+    if (dHard) dHard.textContent = `${allQ.filter(q => q.difficulty === 'hard').length} ข้อ`;
+
+    const descEasy = document.getElementById('diff-desc-easy');
+    const descNorm = document.getElementById('diff-desc-normal');
+    const descHard = document.getElementById('diff-desc-hard');
+    if (descEasy && descNorm && descHard) {
+      if (subjectId === 'biology') {
+        descEasy.textContent = 'คำนิยามหลัก ฟัน ต่อมน้ำลาย เซลล์กระเพาะ วิลลัส & สัตว์พื้นฐาน';
+        descNorm.textContent = 'กลไกเอนไซม์ การดูดซึม ลำไส้ใหญ่ ไมโครไบโอม & เติมคำศัพท์สำคัญ';
+        descHard.textContent = 'กลไกระดับเซลล์ ลำดับขั้นตอนย่อยโปรตีน/ไขมัน & สัตว์เคี้ยวเอื้อง';
+      } else if (subjectId === 'history') {
+        descEasy.textContent = 'การนับเวลา สูตรเทียบศักราช (พ.ศ./ค.ศ.) & ยุคสมัยพื้นฐาน';
+        descNorm.textContent = 'แหล่งโบราณคดี อารยธรรมลุ่มแม่น้ำ และราชวงศ์จีนสำคัญ';
+        descHard.textContent = 'วิเคราะห์เหตุการณ์ประวัติศาสตร์จีนสมัยใหม่และคำถามเชิงลึก';
+      } else {
+        descEasy.textContent = 'ลักษณะธุรกิจ เจ้าของคนเดียว รัฐวิสาหกิจ และสหกรณ์พื้นฐาน';
+        descNorm.textContent = 'สภาพแวดล้อมธุรกิจ หุ้นส่วน บริษัท และวงจรชีวิตธุรกิจ 4 ระยะ';
+        descHard.textContent = 'วิเคราะห์กรณีศึกษา กลยุทธ์ PLC และการบริหารองค์กรเชิงลึก';
+      }
+    }
+
+    // Update Search Bank copy dynamically for active subject
+    const searchDesc = document.getElementById('search-tab-desc');
+    const searchInput = document.getElementById('search-input');
+    if (searchDesc && searchInput) {
+      if (subjectId === 'biology') {
+        searchDesc.textContent = 'ค้นหาข้อสอบชีววิทยาจากคำสำคัญ (เช่น วิลลัส, ไคโลไมครอน, Parietal, Rumen, เอนไซม์) เพื่อดูเฉลยละเอียด';
+        searchInput.placeholder = 'พิมพ์คำค้นหา เช่น วิลลัส, Trypsin, กระเพาะ, Rumen...';
+      } else if (subjectId === 'history') {
+        searchDesc.textContent = 'ค้นหาข้อสอบประวัติศาสตร์สากลจากคำสำคัญ (เช่น จิ๋นซี, พ.ศ., ซ่ง, นานกิง) เพื่อดูเฉลยละเอียด';
+        searchInput.placeholder = 'พิมพ์คำค้นหา เช่น พ.ศ., ราชวงศ์ฮั่น, จิ๋นซี, สงครามฝิ่น...';
+      } else {
+        searchDesc.textContent = 'ค้นหาข้อสอบธุรกิจจากคำสำคัญ (เช่น รัฐวิสาหกิจ, หุ้นส่วน, SWOT, วงจรชีวิต) เพื่อดูเฉลยละเอียด';
+        searchInput.placeholder = 'พิมพ์คำค้นหา เช่น รัฐวิสาหกิจ, ห้างหุ้นส่วน, SWOT...';
+      }
+    }
+
     // Render Lesson Pills
     this.renderLessonPills();
 
@@ -18831,7 +18910,7 @@ class ExamApp {
       if (title) title.textContent = 'สรุปเข้มชีววิทยา: การย่อยอาหารและการดูดซึมในคนและสัตว์';
       if (sub) sub.textContent = 'เจาะลึกปาก/ฟัน/ต่อมน้ำลาย, กระเพาะ 4 เซลล์, เอนไซม์ลำไส้เล็ก, วิลลัส/การดูดซึม, ลำไส้ใหญ่, สัตว์เซลล์เดียว & สัตว์เคี้ยวเอื้อง 4 ห้อง';
       const searchBox = document.getElementById('learn-search-box');
-      if (searchBox) searchBox.placeholder = '🔍 ค้นหาคำสำคัญ เช่น วิลลัส, ไคโลไมครอน, Parietal cell, Rumen, ทริปซิน...';
+      if (searchBox) searchBox.placeholder = 'ค้นหาคำสำคัญ เช่น วิลลัส, ไคโลไมครอน, Parietal cell, Rumen, เพปซิน...';
       if (pillsContainer) {
         pillsContainer.innerHTML = `
           <button class="learn-filter-btn active" data-chapter="all">🌟 เนื้อหาทั้งหมด (6 บท)</button>
@@ -18860,7 +18939,7 @@ class ExamApp {
       if (title) title.textContent = 'สรุปเข้มก่อนสอบ: เวลา ยุคสมัย และอารยธรรมจีน';
       if (sub) sub.textContent = 'สูตรเทียบ 6 ศักราชสำคัญ, ยุคก่อนประวัติศาสตร์ vs ประวัติศาสตร์, สรุป 11 ราชวงศ์จีน และแนวข้อสอบจริง 12 ข้อ';
       const searchBox = document.getElementById('learn-search-box');
-      if (searchBox) searchBox.placeholder = '🔍 ค้นหาคำสำคัญ เช่น จิ๋นซี, ฮ่องกง, พ.ศ., มาร์โค โปโล, ขงจื๊อ...';
+      if (searchBox) searchBox.placeholder = 'ค้นหาคำสำคัญ เช่น จิ๋นซี, ฮ่องกง, พ.ศ., มาร์โค โปโล, ขงจื๊อ...';
       if (pillsContainer) {
         pillsContainer.innerHTML = `
           <button class="learn-filter-btn active" data-chapter="all">🌟 เนื้อหาทั้งหมด</button>
@@ -18886,7 +18965,7 @@ class ExamApp {
       if (title) title.textContent = 'สรุปเนื้อหาเข้มข้น: องค์กรธุรกิจ และ วงจรชีวิตธุรกิจ';
       if (sub) sub.textContent = 'รวบรวมประเด็นหลัก คำจำกัดความ จุดเน้นข้อสอบ และตารางเปรียบเทียบครบถ้วนตามบทเรียน อ่านจบเข้าใจได้ใน 5-10 นาที';
       const searchBox = document.getElementById('learn-search-box');
-      if (searchBox) searchBox.placeholder = '🔍 ค้นหาคำสำคัญ เช่น รัฐวิสาหกิจ, ห้างหุ้นส่วน, SWOT, 4 ระยะ...';
+      if (searchBox) searchBox.placeholder = 'ค้นหาคำสำคัญ เช่น รัฐวิสาหกิจ, ห้างหุ้นส่วน, SWOT, 4 ระยะ...';
       if (pillsContainer) {
         pillsContainer.innerHTML = `
           <button class="learn-filter-btn active" data-chapter="all">🌟 เนื้อหาทั้งหมด</button>
