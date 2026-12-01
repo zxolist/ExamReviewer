@@ -1,28 +1,30 @@
 # RywReviewer Project Rules (Always Active)
 
-## 1. Summary First, Website Second (ทำสรุปให้ดีเต็มประสิทธิภาพก่อน ค่อยทำข้อสอบและลงเว็บ)
-When adding or updating ANY subject or lesson:
-1. **Extract 100% from Source Materials First:** Read all provided PDFs, slides, handouts, and notes thoroughly before writing any code or questions.
-2. **Build & Perfect the Summary (สรุปก่อนสอบ) First:**
-   - Create a complete, accurate, high-yield summary for the subject before generating exam questions or deploying to the website.
-   - Include exact definitions, key facts, formulas, legal/historical criteria, comparison points, and common exam traps (จุดหลอกในข้อสอบ).
-   - Format for maximum readability on both **Mobile** (scannable cards, `formula-cheat-grid`, `data-label` on every `<td>` inside `.learn-table`, concise bullets) and **Desktop**.
-3. **Verify Summary Quality Before Proceeding:** Ensure the summary covers 100% of the tested scope and is clear, accurate, and easy to read before moving to question generation or web deployment.
+## Rule 1: Separate Content Perfection from Web Integration (ทำสรุปและข้อสอบให้ดีก่อน แยกกับส่วนลงเว็บ)
+Never rush straight into editing `index.html` / `app.js` / deploying while content is still rough. Always execute in **3 strict, separated phases**:
 
-## 2. Strict Exam-to-Curriculum Alignment (ข้อสอบต้องตรงเนื้อหา 100% ห้ามมั่ว/ห้ามหลุดกรอบ)
-- **Zero Off-Curriculum Padding:** Never invent out-of-scope trivia just to hit a question count. Every single question in `questions_data.js` MUST be grounded in the verified Summary and original curriculum materials.
-- **Accuracy Check:**
-  - `choices[answer]` must be unambiguously the single best answer.
-  - `answer_letter` must match `answer` (`0=ก, 1=ข, 2=ค, 3=ง`).
-  - `explanation` must clearly explain *why* the answer is right based on the Summary/source material.
-- **Anti-Memorization:** Keep question stems clear and distinct; choices must work properly when shuffled by the Anti-Repetition Engine.
+### Phase A — Content & Question Engineering First (ทำสรุป + ข้อสอบให้ดีที่สุดก่อน)
+1. **100% Source Extraction:** Read every single page, diagram label, table, formula, and note from all user-provided PDFs/slides/materials. Never skip "diagram-only" slides.
+2. **Comprehensive Summary First (ห้ามย่อจนขาดเนื้อหา):**
+   - Write a thorough, zero-omission study summary covering EVERY sub-topic, number, percentage, legal/historical/biological mechanism, comparison point, and exam trap.
+   - Highlight key exam terms (especially fill-in-the-blank vocabulary) cleanly.
+   - Ensure mobile-first structure (`formula-cheat-grid`, `learn-step-flow`, `data-label` on EVERY `<td>` inside `.learn-table`).
+3. **Verified Exam Bank Before Web Work:**
+   - Build all questions (both MCQ and Fill-in-the-Blank where relevant) strictly from the verified Summary and source PDFs—zero off-syllabus padding.
+   - Audit every item: exact `choices[answer]`, `answer_letter` (`0=ก, 1=ข, 2=ค, 3=ง`), distinct distractors, accurate `explanation`, and complete Thai/English `acceptedAnswers` for fill-in-the-blank items.
 
-## 3. Quality Gate Before Deploy (ดีก่อนค่อยลงเว็บ)
-Before committing, pushing to `origin/main`, or packaging `rywreviewer_netlify_deploy.zip`:
-1. Confirm the Summary is complete and readable on Mobile (`<= 640px` / `<= 768px` card view).
-2. Confirm all questions match the Summary & curriculum 100%.
-3. Run syntax & integrity checks:
+### Phase B — Web Integration (ส่วนเพิ่มลงเว็บ — ทำหลังจากเนื้อหาและข้อสอบสมบูรณ์แล้ว)
+1. Integrate the verified Summary (`#learn-content-<subject>`) and Question Bank (`SUBJECTS_DATA.<subject>`) using unique non-colliding IDs (`bio_1..`, etc.).
+2. Run pre-deploy code checks:
    - `node --check app.js`
    - `node --check questions_data.js`
    - `python verify_project.py`
-4. Rebuild `exam_preview_widget.html` and sync artifacts before pushing.
+3. Rebuild `exam_preview_widget.html` and sync artifacts & `rywreviewer_netlify_deploy.zip`.
+
+### Phase C — Live Website End-to-End Inspection (ต้องไล่เช็คบนเว็บจริงทุกครั้ง!)
+Before claiming work is done, actually inspect the live website (`https://rywreviewer.netlify.app/` or local preview if pre-push) in a real browser across **Mobile (`390×844`)** and **Desktop**:
+1. Check **every subject** (pills, cards, statuses, progress bars).
+2. Walk through **Study Summary (`อ่านสรุปก่อนสอบ`)** — verify all chapters, search filter, and card/table rendering with zero horizontal overflow.
+3. Play through **MCQ & Fill-in-the-Blank (`เติมคำ`)** — verify input typing, hint/50:50, grading, explanation reveal, and Next unlock.
+4. Check **Flashcards**, **Search Bank**, **Theme toggle**, and **Browser Console** (must have 0 JS/console errors).
+5. Fix any visual, layout, or content defect found during the live site walkthrough before finishing.

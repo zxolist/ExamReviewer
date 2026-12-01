@@ -1,15 +1,15 @@
 ---
 trigger: always_on
-description: Enforce Summary-First workflow, strict curriculum alignment for exam questions, and quality gate before deploying RywReviewer updates.
+description: Enforce strict separation of Content/Exam Perfection (Phase A), Web Integration (Phase B), and Live Website Walkthrough Verification (Phase C) for RywReviewer.
 ---
 
-# Summary-First & Curriculum Alignment Rule
+# Summary-First, Separated Web Integration & Live Check Rules
 
-1. **Summary First (เน้นทำสรุปวิชานั้นๆ ให้ดีเต็มประสิทธิภาพก่อน):**
-   - Always build and refine the subject's Study Summary (`#learn-content-<subject>`) from the user's actual curriculum/PDFs/slides **before** generating quiz questions or deploying to the web.
-   - Summary must be high-yield, accurate, and mobile-friendly (concise bullets, formula/key-concept cards, and `data-label` attributes on all `.learn-table` cells so they render cleanly as cards on mobile).
-2. **Strict Grounding (ข้อสอบต้องตรงเนื้อหา 100%):**
-   - Every question in `questions_data.js` must come strictly from the verified summary and source documents. Never pad with unrelated or off-syllabus questions.
-   - Verify `answer`, `answer_letter`, `choices`, and `explanation` against the source facts.
-3. **Quality Gate Before Deploy (ดีก่อนค่อยลงเว็บ):**
-   - Do not push/deploy until the summary is complete & readable, all questions are verified against the summary, `node --check app.js`, `node --check questions_data.js`, and `python verify_project.py` pass, and `exam_preview_widget.html` is rebuilt.
+1. **Phase A — Perfect Summary & Questions First (ทำสรุปและข้อสอบให้ดีก่อน แยกจากงานลงเว็บ):**
+   - Extract 100% of facts, numbers, formulas, diagrams, and terms from all source PDFs/slides.
+   - Summary must be exhaustive (never sparse or missing topics that cause failing exams) and mobile-friendly (`data-label` on every `.learn-table` `<td>`, cheat grids, highlighted key terms).
+   - Verify 100% of MCQ and Fill-in-the-Blank questions against the Summary & source files before touching website deployment.
+2. **Phase B — Web Integration Only After Content Passes:**
+   - Wire verified summary & question bank into `index.html`, `questions_data.js`, `app.js`, `style.css`, rebuild `exam_preview_widget.html`, and pass `node --check app.js`, `node --check questions_data.js`, and `python verify_project.py`.
+3. **Phase C — Mandatory Live Website Audit (ไล่เช็คในเว็บจริงทุกจุด):**
+   - Inspect `https://rywreviewer.netlify.app/` on Mobile (`390×844`) and Desktop: check all subjects, walk through Study Summary chapters & mobile cards, test MCQ + Fill-in-the-Blank typing/grading, Flashcards, Search Bank, and confirm 0 console errors & 0 layout overflow.
