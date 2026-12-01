@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>RywReviewer - ระบบติวสอบทบทวน: การประกอบธุรกิจ & ประวัติศาสตร์สากล ม.5 (คลังข้อสอบ 150 ข้อ)</title>
+  <title>RywReviewer - ระบบติวสอบทบทวน ม.5 (ชีววิทยา, ธุรกิจ, ประวัติศาสตร์สากล)</title>
   
   <!-- SEO & Social Sharing (Open Graph for Netlify deployment) -->
   <meta name="title" content="RywReviewer - คลังข้อสอบทบทวน การประกอบธุรกิจ ม.5">
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=20261124_13">
+  <link rel="stylesheet" href="style.css?v=20261201_14">
   <!-- Critical CSS for Subject Selector and Device Mode (Bypasses any CDN cache) -->
   <style>
     .subject-bar-wrapper {
@@ -230,6 +230,12 @@
         <span>เลือกวิชา:</span>
       </div>
       <div class="subject-pills-list" id="subject-pills-list">
+        <button class="subject-pill-btn" data-subject="biology" id="subject-pill-biology" type="button" onclick="window.examApp?.switchSubject('biology')" title="ชีววิทยา ม.5: ระบบย่อยอาหารและการดูดซึม (เตรียมสอบล่าสุด)">
+          <span class="subject-pill-icon">🧬</span>
+          <span class="subject-pill-name">ชีววิทยา ม.5 (ย่อยอาหาร)</span>
+          <span class="status-badge-upcoming" style="font-size:0.65rem; padding:0.1rem 0.4rem;">🔥 เตรียมสอบ</span>
+          <span class="subject-pill-badge" id="subject-badge-biology">150 ข้อ</span>
+        </button>
         <button class="subject-pill-btn active passed" data-subject="thurakid" id="subject-pill-thurakid" type="button" onclick="window.examApp?.switchSubject('thurakid')" title="การประกอบธุรกิจ ม.5 (สอบแล้ว - คลิกทบทวนได้ 100%)">
           <span class="subject-pill-icon passed-icon">💼</span>
           <span class="subject-pill-name">การประกอบธุรกิจ ม.5</span>
@@ -365,6 +371,27 @@
           <span>📚</span> 1. เลือกวิชาที่ต้องการสอบ (Select Subject)
         </div>
         <div class="subject-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+          <div class="option-card subject-card" data-subject="biology" role="button" tabindex="0" onclick="window.examApp?.switchSubject('biology')" style="border-color: rgba(16, 185, 129, 0.45);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+              <span style="font-size: 1.6rem;">🧬</span>
+              <div style="display: flex; align-items: center; gap: 0.35rem;">
+                <span class="status-badge-upcoming">🔥 เตรียมสอบล่าสุด</span>
+                <span class="badge" style="background: rgba(16, 185, 129, 0.14); color: #059669; font-weight: 700;">150 ข้อ (6 บท)</span>
+              </div>
+            </div>
+            <div class="option-card-title" style="font-size: 1.05rem;">ชีววิทยา ม.5: ระบบย่อยอาหารและการดูดซึม</div>
+            <div class="option-card-desc">ปาก/ฟัน/ต่อมน้ำลาย, กระเพาะ, ลำไส้เล็ก/วิลลัส, การดูดซึม, ลำไส้ใหญ่, เซลล์เดียว &amp; สัตว์ (มีโหมด ✍️ เติมคำด้วย!)</div>
+            <div class="subject-card-progress-wrap">
+              <div class="subject-progress-info">
+                <span>ความแม่นยำ</span>
+                <span id="subject-progress-text-biology">0% (0/150 ข้อ)</span>
+              </div>
+              <div class="subject-progress-track">
+                <div id="subject-progress-bar-biology" class="subject-progress-bar" style="width: 0%; background: #10b981;"></div>
+              </div>
+            </div>
+          </div>
+
           <div class="option-card subject-card active passed-card" data-subject="thurakid" role="button" tabindex="0" onclick="window.examApp?.switchSubject('thurakid')">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
               <span class="passed-icon" style="font-size: 1.6rem;">💼</span>
@@ -414,6 +441,18 @@
         </div>
         <div id="lesson-pills-container" class="lesson-pills-list">
           <!-- Dynamically populated from active subject -->
+        </div>
+
+        <!-- Question Format Selector (สำหรับวิชาที่มีข้อสอบเติมคำ เช่น ชีววิทยา) -->
+        <div id="format-section" style="display: none; margin-bottom: 1.25rem;">
+          <div class="section-title">
+            <span>✍️</span> รูปแบบข้อสอบที่ต้องการฝึก (Question Type)
+          </div>
+          <div class="number-pills" id="format-pills-container">
+            <button class="number-pill format-pill active" data-format="all" type="button">🌟 รวมทุกรูปแบบ (ปรนัย + เติมคำ)</button>
+            <button class="number-pill format-pill" data-format="mcq" type="button">🔘 ปรนัย 4 ตัวเลือก (100 ข้อ)</button>
+            <button class="number-pill format-pill" data-format="fill" type="button">✍️ เติมคำให้ครบถ้วน (50 ข้อ)</button>
+          </div>
         </div>
 
         <!-- Difficulty Selection -->
@@ -1447,6 +1486,571 @@
 
           </div>
 
+          <!-- ================= BIOLOGY LEARN CONTENT (ชีววิทยา ม.5: ระบบย่อยอาหารและการดูดซึม 115 สไลด์ ครบ 100%) ================= -->
+          <div id="learn-content-biology" style="display: none;">
+
+            <!-- ⚡ SUPER CHEATSHEET CARDS: ตอบคำถามจุดเน้นออกสอบทันที! -->
+            <div class="learn-highlight-box" style="margin-bottom: 1.25rem; border-left-color: #10b981; background: rgba(16, 185, 129, 0.08);">
+              <h4 style="font-size: 1.08rem; font-weight: 800; color: #059669; margin-bottom: 0.55rem;">
+                ⚡ จุดเน้นสำคัญที่สุดก่อนเข้าห้องสอบ (จำแม่น = เก็บคะแนนเติมคำเต็ม!)
+              </h4>
+              <div class="formula-cheat-grid" style="margin-bottom: 0;">
+                <div class="formula-card" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08);">
+                  <div class="formula-title" style="color: #059669;">กระเพาะดูดซึมอะไร?</div>
+                  <div class="formula-code" style="font-family: inherit; white-space: normal; font-size: 0.86rem;">แอลกอฮอล์, คาเฟอีน, ยาบางชนิด</div>
+                  <div class="formula-hint">ดูดซึมสารอาหารได้น้อยมาก!</div>
+                </div>
+                <div class="formula-card" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08);">
+                  <div class="formula-title" style="color: #059669;">โครงสร้างคล้ายนิ้วมือ</div>
+                  <div class="formula-code" style="font-family: inherit; white-space: normal; font-size: 0.86rem;">วิลลัส (Villus) + ไมโครวิลลัส</div>
+                  <div class="formula-hint">20–40 หน่วย/ตร.มม. • ผิว 200–300 ตร.ม.</div>
+                </div>
+                <div class="formula-card" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08);">
+                  <div class="formula-title" style="color: #059669;">ลำไส้เล็กดูดซึมส่วนใด?</div>
+                  <div class="formula-code" style="font-family: inherit; white-space: normal; font-size: 0.86rem;">เจจูนัม (Jejunum) &amp; ไอเลียม (Ileum)</div>
+                  <div class="formula-hint">ดูโอดินัม = ย่อยมากที่สุด</div>
+                </div>
+                <div class="formula-card" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08);">
+                  <div class="formula-title" style="color: #059669;">ไขมันไม่ผ่านตับ!</div>
+                  <div class="formula-code" style="font-family: inherit; white-space: normal; font-size: 0.86rem;">ไคโลไมครอน → Lacteal → หัวใจ</div>
+                  <div class="formula-hint">น้ำตาล/กรดอะมิโน → Hepatic portal vein → ตับ</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ================= BIO CHAPTER 1: ช่องปาก คอหอย หลอดอาหาร ================= -->
+            <div class="learn-chapter-card" data-ch="bio_ch1">
+              <span class="learn-chapter-badge" style="background: linear-gradient(135deg, #10b981, #059669);">👄 บทที่ 1</span>
+              <h3 class="learn-chapter-title">การย่อยในช่องปาก คอหอย และหลอดอาหาร</h3>
+
+              <div class="learn-def-box" style="border-left-color: #10b981;">
+                <strong>📌 ภาพรวมการเปลี่ยนแปลงอาหาร 4 ขั้นตอน:</strong><br>
+                1. <span class="bio-keyterm">การกิน (Ingestion)</span> → นำอาหารเข้าปาก<br>
+                2. <span class="bio-keyterm">การย่อย (Digestion)</span> → เปลี่ยนโมเลกุลใหญ่เป็นโมเลกุลเล็ก เพื่อให้เซลล์นำไปสร้างพลังงานได้ แบ่งเป็น:<br>
+                &nbsp;&nbsp;&nbsp;• <strong>การย่อยเชิงกล (Mechanical):</strong> ทำให้อาหารชิ้นใหญ่เล็กลง <em>แต่โครงสร้างเคมีไม่เปลี่ยน</em> (เคี้ยว, กึ๋น, peristalsis)<br>
+                &nbsp;&nbsp;&nbsp;• <strong>การย่อยทางเคมี (Chemical):</strong> อาศัยเอนไซม์ในปฏิกิริยา <span class="bio-keyterm">ไฮโดรไลซิส (Hydrolysis — ใช้น้ำสลายพันธะ)</span> เอนไซม์มีความจำเพาะและทำงานดีที่ pH ต่างกัน<br>
+                3. <span class="bio-keyterm">การดูดซึม (Absorption)</span> → นำสารอาหารเข้าสู่เซลล์บุผิวของทางเดินอาหาร (เข้าหลอดเลือดฝอย / หลอดน้ำเหลืองฝอย)<br>
+                4. <span class="bio-keyterm">การถ่ายอุจจาระ (Defaecation / Elimination)</span> → ขับกากอาหารออกทางทวารหนัก
+              </div>
+
+              <h4 class="learn-section-subtitle">🦷 1.1 ฟันแท้ของมนุษย์ 4 ชนิด (จำนวนต่อ 1 ข้าง ทั้งบนและล่าง) &amp; การปรับตัวในสัตว์</h4>
+              <div class="learn-table-responsive">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 22%;">ชนิดของฟัน</th>
+                      <th style="width: 14%;">จำนวน/ข้าง</th>
+                      <th style="width: 32%;">รูปร่าง &amp; หน้าที่</th>
+                      <th style="width: 32%;">ข้อสังเกตในสัตว์ (ออกสอบ!)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="ชนิดของฟัน"><strong>1. ฟันตัด</strong><br>(<span class="bio-keyterm">Incisor</span> / ฟันกัด)</td>
+                      <td data-label="จำนวน/ข้าง">ข้างละ <strong>2 ซี่</strong><br>(บน 2, ล่าง 2)</td>
+                      <td data-label="รูปร่าง &amp; หน้าที่">รูปร่างบางคล้ายลิ่ม ทำหน้าที่ <strong>ตัดหรือกัดอาหาร</strong></td>
+                      <td data-label="ข้อสังเกตในสัตว์">• <strong>สัตว์กินพืช:</strong> ฟันบนหายไปกลายเป็น <em>แผ่นแข็ง</em><br>• <strong>สัตว์แทะ:</strong> ฟันตัดเจริญดีที่สุด</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดของฟัน"><strong>2. ฟันฉีก / ฟันเขี้ยว</strong><br>(<span class="bio-keyterm">Canine</span> / Eyetooth)</td>
+                      <td data-label="จำนวน/ข้าง">ข้างละ <strong>1 ซี่</strong><br>(บน 1, ล่าง 1)</td>
+                      <td data-label="รูปร่าง &amp; หน้าที่">รูปร่างแหลม <strong>ฉีกอาหาร</strong> และรักษาทรงมุมปากมิให้ดูบุ๋ม</td>
+                      <td data-label="ข้อสังเกตในสัตว์">• <strong>สัตว์กินเนื้อ:</strong> เจริญดีที่สุด ใช้ล่าเหยื่อ<br>• <strong>สัตว์กินพืช:</strong> ไม่มีหน้าที่สำคัญ (ลดรูป/หายไป)</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดของฟัน"><strong>3. ฟันกรามหน้า</strong><br>(<span class="bio-keyterm">Premolar</span> / ฟันกรามน้อย)</td>
+                      <td data-label="จำนวน/ข้าง">ข้างละ <strong>2 ซี่</strong><br>(บน 2, ล่าง 2)</td>
+                      <td data-label="รูปร่าง &amp; หน้าที่">ทำหน้าที่ <strong>บดอาหาร</strong> (bicuspids)</td>
+                      <td data-label="ข้อสังเกตในสัตว์">• <strong>สัตว์กินเนื้อ (เช่น สุนัข):</strong> กรามหน้าเจริญดีเทียบเท่าเขี้ยว</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดของฟัน"><strong>4. ฟันกรามหลัง</strong><br>(<span class="bio-keyterm">Molar</span> / ฟันกราม)</td>
+                      <td data-label="จำนวน/ข้าง">ข้างละ <strong>3 ซี่</strong><br>(บน 3, ล่าง 3)</td>
+                      <td data-label="รูปร่าง &amp; หน้าที่">ขนาดใหญ่กว่ากรามหน้า <strong>บดอาหารให้ละเอียด</strong> (ซี่ 3 = wisdom tooth)</td>
+                      <td data-label="ข้อสังเกตในสัตว์">• ด้านที่สบกันมีสารเคลือบแข็งแรงมาก <strong>โดยเฉพาะในสัตว์กินพืช</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4 class="learn-section-subtitle">💧 1.2 ต่อมน้ำลาย (Salivary glands) 3 แห่ง แห่งละคู่</h4>
+              <div class="learn-table-responsive">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 24%;">ชื่อต่อมน้ำลาย</th>
+                      <th style="width: 14%;">ปริมาณน้ำลาย</th>
+                      <th style="width: 34%;">ลักษณะน้ำลาย &amp; องค์ประกอบ</th>
+                      <th style="width: 28%;">จุดเน้นออกสอบ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="ชื่อต่อมน้ำลาย"><strong>1. ต่อมใต้กกหู</strong><br>(<span class="bio-keyterm">Parotid glands</span>)</td>
+                      <td data-label="ปริมาณน้ำลาย">~ <strong>25%</strong></td>
+                      <td data-label="ลักษณะน้ำลาย &amp; องค์ประกอบ"><strong>ใสและมีน้ำมาก</strong> (มีน้ำ, เกลือ, อะไมเลสย่อยแป้ง) <strong>แต่ไม่สร้างมิวซิน (<span class="bio-keyterm">Mucin</span>)</strong></td>
+                      <td data-label="จุดเน้นออกสอบ">มีขนาด <strong>ใหญ่ที่สุด</strong>; ถ้าติดเชื้อไวรัสจะทำให้เป็นโรค <span class="bio-keyterm">คางทูม (Mumps)</span></td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชื่อต่อมน้ำลาย"><strong>2. ต่อมใต้ลิ้น</strong><br>(<span class="bio-keyterm">Sublingual glands</span>)</td>
+                      <td data-label="ปริมาณน้ำลาย">~ <strong>5%</strong></td>
+                      <td data-label="ลักษณะน้ำลาย &amp; องค์ประกอบ"><strong>เหนียวมากกว่าใส</strong> (มีเมือกมาก) แต่มีเอนไซม์อะไมเลสน้อย</td>
+                      <td data-label="จุดเน้นออกสอบ">เป็นต่อมน้ำลายที่ <strong>เล็กที่สุด</strong> (อยู่บริเวณใต้ลิ้น)</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชื่อต่อมน้ำลาย"><strong>3. ต่อมใต้ขากรรไกร</strong><br>(<span class="bio-keyterm">Submandibular glands</span>)</td>
+                      <td data-label="ปริมาณน้ำลาย">~ <strong>70%</strong><br>(มากที่สุด!)</td>
+                      <td data-label="ลักษณะน้ำลาย &amp; องค์ประกอบ">สร้างน้ำลายชนิด <strong>ใสมากกว่าชนิดเหนียว</strong></td>
+                      <td data-label="จุดเน้นออกสอบ">เดิมเรียกว่า <em>Submaxillary glands</em> อยู่ใต้ขากรรไกรล่าง ผลิตน้ำลายเยอะสุด</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="learn-grid-2">
+                <div class="learn-box-internal">
+                  <div class="learn-factor-title">🧪 การย่อยเชิงเคมีในปาก</div>
+                  <ul class="learn-factor-list">
+                    <li>• เอนไซม์: <span class="bio-keyterm">Salivary amylase</span> (อะไมเลสในน้ำลาย)</li>
+                    <li>• สารตั้งต้น: <strong>แป้ง (starch) และไกลโคเจน (glycogen)</strong></li>
+                    <li>• ผลิตภัณฑ์ที่ได้: <span class="bio-keyterm">เดกซ์ทริน (Dextrin), มอลโทส (Maltose)</span> และกลูโคสบางส่วน</li>
+                    <li>• ลิ้น (Tongue) + ฟัน ทำหน้าที่ย่อยเชิงกลและคลุกเคล้าอาหารเป็นก้อน (Bolus)</li>
+                  </ul>
+                </div>
+                <div class="learn-box-external">
+                  <div class="learn-factor-title">😮 รีเฟล็กซ์การกลืน &amp; หลอดอาหาร</div>
+                  <ul class="learn-factor-list">
+                    <li>• คอหอย (<span class="bio-keyterm">Pharynx</span>): จุดเชื่อมระหว่างระบบหายใจกับระบบย่อยอาหาร</li>
+                    <li>• กลืน 3 ระยะ: <em>Oral → Pharyngeal → Esophageal phase</em></li>
+                    <li>• ขณะกลืน: ลิ้นดันอาหารไปด้านหลัง → <strong>ลิ้นไก่ &amp; เพดานอ่อน (soft palate)</strong> ดันขึ้นปิดโพรงจมูก → <strong>กล่องเสียง (larynx)</strong> ยกชน <span class="bio-keyterm">ฝาปิดกล่องเสียง (Epiglottis)</span> ปิดท่อลม!</li>
+                    <li>• หลอดอาหาร (<span class="bio-keyterm">Esophagus</span>): ยาว ~ <strong>25 ซม.</strong> เคลื่อนผ่านใน <strong>5–10 วินาที</strong> แบบ <span class="bio-keyterm">เพอริสตัลซิส (Peristalsis)</span> → เข้ากระเพาะผ่านหูรูด <span class="bio-keyterm">Esophageal sphincter</span> กันไหลย้อน</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- ================= BIO CHAPTER 2: กระเพาะอาหาร & โรคกระเพาะ ================= -->
+            <div class="learn-chapter-card" data-ch="bio_ch2">
+              <span class="learn-chapter-badge" style="background: linear-gradient(135deg, #f59e0b, #d97706);">🫃 บทที่ 2</span>
+              <h3 class="learn-chapter-title">การย่อยในกระเพาะอาหาร (Stomach) และโรคกระเพาะอาหาร</h3>
+
+              <div class="learn-def-box" style="border-left-color: #f59e0b;">
+                <strong>📍 โครงสร้างกระเพาะอาหาร:</strong> อยู่ในช่องท้องด้านซ้ายใต้กะบังลม ผนังกล้ามเนื้อหนาและยืดหยุ่นดี มีกล้ามเนื้อเรียบ <strong>3 ชั้น</strong> (<em>Longitudinal, Circular, Oblique muscle layer</em>) ด้านในมีรอยพับเรียกว่า <span class="bio-keyterm">Rugae</span> (ช่วยขยายและบดคลุกเคล้า) มี 4 ส่วนหลัก: <em>Cardia → Fundus → Body → Pylorus (Pyloric antrum / canal)</em> คั่นด้วยหูรูดบน (<em>Esophageal sphincter</em>) และหูรูดล่างต่อดูโอดินัม (<span class="bio-keyterm">Pyloric sphincter</span>)
+              </div>
+
+              <h4 class="learn-section-subtitle">🔬 2.1 เซลล์เยื่อบุผิวของกระเพาะอาหาร 4 ชนิด (Gastric gland — ออกสอบเติมคำบ่อย!)</h4>
+              <div class="learn-table-responsive">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 26%;">ชนิดของเซลล์</th>
+                      <th style="width: 28%;">สารที่หลั่ง</th>
+                      <th style="width: 46%;">หน้าที่ &amp; กลไกสำคัญ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="ชนิดของเซลล์"><strong>1. <span class="bio-keyterm">Enteroendocrine cell</span></strong></td>
+                      <td data-label="สารที่หลั่ง">ฮอร์โมน <span class="bio-keyterm">Gastrin</span> (แกสทริน)</td>
+                      <td data-label="หน้าที่ &amp; กลไกสำคัญ">กระตุ้นการหลั่งกรดไฮโดรคลอริก (HCl) ของ Parietal cell</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดของเซลล์"><strong>2. <span class="bio-keyterm">Mucous cell</span></strong></td>
+                      <td data-label="สารที่หลั่ง"><strong>เมือก (Mucus)</strong></td>
+                      <td data-label="หน้าที่ &amp; กลไกสำคัญ">หลั่งเมือกมาเคลือบป้องกันเยื่อบุผิวกระเพาะ ไม่ให้กรดและเอนไซม์มาย่อยผนังกระเพาะ</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดของเซลล์"><strong>3. <span class="bio-keyterm">Chief cell</span> (ชีฟเซลล์)</strong></td>
+                      <td data-label="สารที่หลั่ง">โพรเอนไซม์ <span class="bio-keyterm">Pepsinogen</span></td>
+                      <td data-label="หน้าที่ &amp; กลไกสำคัญ">หลั่งเพปซิโนเจน (รูปยังไม่ทำงาน เพื่อป้องกันไม่ให้ย่อยเซลล์ที่สร้างมันเอง)</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดของเซลล์"><strong>4. <span class="bio-keyterm">Parietal cell</span> (พาริเอทัลเซลล์)</strong></td>
+                      <td data-label="สารที่หลั่ง"><span class="bio-keyterm">กรดไฮโดรคลอริก (HCl)</span><br>(ปล่อย H⁺ และ Cl⁻)</td>
+                      <td data-label="หน้าที่ &amp; กลไกสำคัญ">เปลี่ยน <strong>Pepsinogen → Pepsin</strong> (active enzyme) และฆ่าเชื้อโรคในอาหาร (ภาวะเป็นกรด)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="learn-step-flow">
+                <span class="learn-flow-node">1. Chief cell หลั่ง <strong>Pepsinogen</strong> + Parietal cell หลั่ง <strong>HCl</strong></span>
+                <span class="learn-flow-arrow">→</span>
+                <span class="learn-flow-node">2. HCl เปลี่ยน Pepsinogen → <span class="bio-keyterm">Pepsin</span></span>
+                <span class="learn-flow-arrow">→</span>
+                <span class="learn-flow-node">3. Pepsin กระตุ้น Pepsinogen อื่นต่อ (Chain reaction!)</span>
+                <span class="learn-flow-arrow">→</span>
+                <span class="learn-flow-node">4. ย่อย <strong>โปรตีน</strong> → พอลิเพปไทด์สายสั้น (ตรงกรดอะมิโน <span class="bio-keyterm">tyrosine, phenylalanine, tryptophan</span>)</span>
+              </div>
+
+              <div class="learn-highlight-box" style="border-left-color: #ef4444; background: rgba(239, 68, 68, 0.06);">
+                <h4 style="font-size: 1rem; font-weight: 800; color: #dc2626; margin-bottom: 0.4rem;">🩺 2.2 โรคกระเพาะอาหาร (Peptic Ulcer) &amp; เชื้อก่อโรค</h4>
+                <p style="font-size: 0.9rem; line-height: 1.65; margin: 0;">
+                  • โดยปกติกระเพาะสร้างเซลล์ใหม่ถึง <strong>500,000 เซลล์/นาที</strong> และเปลี่ยนเยื่อบุผิวใหม่ทุกๆ <strong>3 วัน</strong><br>
+                  • <strong>รับประทานอาหารไม่เป็นเวลา:</strong> ระบบยังหลั่ง HCl และ pepsinogen ตามเวลาปกติ → กรดทำลายเซลล์เร็วกว่าสร้างทดแทน<br>
+                  • <strong>แอลกอฮอล์ / คาเฟอีน / อาหารรสจัด / เครียดวิตกกังวล:</strong> กระตุ้นให้หลั่ง <strong>HCl มากกว่าปกติ</strong><br>
+                  • <strong>ยาสเตอรอยด์ / ยาแก้ปวดลดอักเสบที่ไม่ใช่สเตอรอยด์ (NSAIDs):</strong> ทำให้ <strong>หลั่งเมือกน้อยลง</strong><br>
+                  • <strong>ติดเชื้อแบคทีเรีย <span class="bio-keyterm">Helicobacter pylori (H. pylori)</span>:</strong> พบในกระเพาะอาหาร ทำให้เกิด <strong>แผลในกระเพาะอาหาร เนื้องอก และมะเร็ง</strong> (โรคกระเพาะเรื้อรัง)
+                </p>
+              </div>
+            </div>
+
+            <!-- ================= BIO CHAPTER 3: ลำไส้เล็ก ตับ ถุงน้ำดี ตับอ่อน ================= -->
+            <div class="learn-chapter-card" data-ch="bio_ch3">
+              <span class="learn-chapter-badge" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">🧬 บทที่ 3</span>
+              <h3 class="learn-chapter-title">การย่อยในลำไส้เล็ก ตับ ถุงน้ำดี และตับอ่อน</h3>
+
+              <div class="learn-grid-2">
+                <div class="learn-box-internal">
+                  <div class="learn-factor-title">📏 3 ส่วนของลำไส้เล็ก (ยาวรวม 6–7 เมตร)</div>
+                  <ul class="learn-factor-list">
+                    <li>• ยึดอยู่ในช่องท้องด้วย <span class="bio-keyterm">เยื่อแขวนลำไส้ (Mesentery)</span></li>
+                    <li>• <strong>1. <span class="bio-keyterm">ดูโอดินัม (Duodenum)</span>:</strong> ยาว <strong>25 ซม.</strong> ท่อโค้งตัวยูต่อจากกระเพาะ — <strong>มีการย่อยมากที่สุด</strong> (โปรตีน คาร์โบไฮเดรต ลิพิด กรดนิวคลิอิก)</li>
+                    <li>• <strong>2. <span class="bio-keyterm">เจจูนัม (Jejunum)</span>:</strong> ยาว <strong>2.5 เมตร</strong> — ดูดซึมสารอาหารส่วนใหญ่</li>
+                    <li>• <strong>3. <span class="bio-keyterm">ไอเลียม (Ileum)</span>:</strong> ยาว <strong>3.5 เมตร</strong> — ดูดซึมสารอาหารส่วนใหญ่ ต่อเข้าลำไส้ใหญ่</li>
+                  </ul>
+                </div>
+                <div class="learn-box-external">
+                  <div class="learn-factor-title">⚖️ การปรับ pH &amp; บทบาทตับอ่อน</div>
+                  <ul class="learn-factor-list">
+                    <li>• เอนไซม์ในลำไส้เล็กทำงานดีที่สภาพเป็น <strong>กลางถึงเบสอ่อน (pH ~ 8)</strong></li>
+                    <li>• ดูโอดินัมสร้างฮอร์โมน <span class="bio-keyterm">ซีครีทิน (Secretin)</span> → กระตุ้นตับอ่อนสร้าง <span class="bio-keyterm">โซเดียมไฮโดรเจนคาร์บอเนต (NaHCO₃)</span> (เบส/บัฟเฟอร์) เพื่อลดความเป็นกรดจากกระเพาะ</li>
+                    <li>• <strong>ตับอ่อน (Pancreas):</strong> เป็นทั้ง <em>ต่อมไร้ท่อ</em> (สร้างฮอร์โมนคุมน้ำตาลในเลือด) และ <em>ต่อมมีท่อ</em> (สร้างเอนไซม์ส่งมาลำไส้เล็ก)</li>
+                  </ul>
+                </div>
+              </div>
+
+              <h4 class="learn-section-subtitle">🧪 3.1 ตารางสรุปเอนไซม์และสารย่อยอาหารทั้ง 4 กลุ่มในลำไส้เล็ก (ครบ 100%)</h4>
+              <div class="learn-table-responsive">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 17%;">สารอาหาร</th>
+                      <th style="width: 22%;">แหล่งสร้าง</th>
+                      <th style="width: 28%;">เอนไซม์ / สารช่วยย่อย</th>
+                      <th style="width: 33%;">ปฏิกิริยาและผลิตภัณฑ์ที่ได้</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="สารอาหาร"><strong>คาร์โบไฮเดรต</strong></td>
+                      <td data-label="แหล่งสร้าง">ตับอ่อน</td>
+                      <td data-label="เอนไซม์ / สารช่วยย่อย"><span class="bio-keyterm">Pancreatic amylase</span></td>
+                      <td data-label="ปฏิกิริยาและผลิตภัณฑ์">ย่อยแป้ง, ไกลโคเจน, เดกซ์ทริน → <strong>มอลโทส (Disaccharides)</strong></td>
+                    </tr>
+                    <tr>
+                      <td data-label="สารอาหาร"><strong>คาร์โบไฮเดรต</strong></td>
+                      <td data-label="แหล่งสร้าง">ผนังลำไส้เล็ก<br>(ดูโอดินัม)</td>
+                      <td data-label="เอนไซม์ / สารช่วยย่อย"><span class="bio-keyterm">Maltase, Sucrase, Lactase</span><br>(Disaccharidases)</td>
+                      <td data-label="ปฏิกิริยาและผลิตภัณฑ์">• <strong>Maltase:</strong> มอลโทส → <strong>กลูโคส + กลูโคส</strong><br>• <strong>Sucrase:</strong> ซูโครส → <strong>กลูโคส + ฟรักโทส</strong><br>• <strong>Lactase:</strong> แล็กโทส → <strong>กลูโคส + กาแล็กโทส</strong></td>
+                    </tr>
+                    <tr>
+                      <td data-label="สารอาหาร"><strong>โปรตีน</strong><br>(ขั้นกระตุ้น)</td>
+                      <td data-label="แหล่งสร้าง">ตับอ่อน (รูปไม่ทำงาน) + ผนังลำไส้</td>
+                      <td data-label="เอนไซม์ / สารช่วยย่อย">ผนังลำไส้สร้าง <span class="bio-keyterm">Enterokinase</span></td>
+                      <td data-label="ปฏิกิริยาและผลิตภัณฑ์">• <strong>Enterokinase</strong> เปลี่ยน <em>Trypsinogen → <span class="bio-keyterm">Trypsin</span></em><br>• <strong>Trypsin</strong> กระตุ้น <em>Chymotrypsinogen → <span class="bio-keyterm">Chymotrypsin</span></em> และ <em>Procarboxypeptidase → <span class="bio-keyterm">Carboxypeptidase</span></em></td>
+                    </tr>
+                    <tr>
+                      <td data-label="สารอาหาร"><strong>โปรตีน</strong><br>(ย่อยสายยาว)</td>
+                      <td data-label="แหล่งสร้าง">ตับอ่อน</td>
+                      <td data-label="เอนไซม์ / สารช่วยย่อย"><span class="bio-keyterm">Trypsin &amp; Chymotrypsin</span></td>
+                      <td data-label="ปฏิกิริยาและผลิตภัณฑ์">ย่อยโปรตีน → <strong>Peptide</strong><br>• <strong>Trypsin</strong> ย่อยตรงกรดอะมิโนเบส (<span class="bio-keyterm">arginine, lysine</span>)<br>• <strong>Chymotrypsin</strong> ย่อยตรงกรดอะมิโนวงแหวน (<span class="bio-keyterm">phenylalanine, tyrosine</span>)</td>
+                    </tr>
+                    <tr>
+                      <td data-label="สารอาหาร"><strong>โปรตีน</strong><br>(ย่อยจนเป็นหน่วยเล็ก)</td>
+                      <td data-label="แหล่งสร้าง">ตับอ่อน + ผนังลำไส้เล็ก</td>
+                      <td data-label="เอนไซม์ / สารช่วยย่อย"><em>ตับอ่อน:</em> <span class="bio-keyterm">Carboxypeptidase</span><br><em>ผนังลำไส้:</em> <span class="bio-keyterm">Aminopeptidase, Dipeptidase, Tripeptidase</span></td>
+                      <td data-label="ปฏิกิริยาและผลิตภัณฑ์">• Exopeptidase: Aminopeptidase ตัดปลาย N (<code>-NH₂</code>), Carboxypeptidase ตัดปลาย C (<code>-COOH</code>)<br>• ได้ผลิตภัณฑ์สุดท้ายคือ <strong>กรดอะมิโน (Amino acid)</strong></td>
+                    </tr>
+                    <tr>
+                      <td data-label="สารอาหาร"><strong>ลิพิด (ไขมัน)</strong></td>
+                      <td data-label="แหล่งสร้าง"><strong>ตับ</strong> สร้าง (เก็บที่<strong>ถุงน้ำดี</strong>) + ตับอ่อน &amp; ผนังลำไส้</td>
+                      <td data-label="เอนไซม์ / สารช่วยย่อย"><span class="bio-keyterm">เกลือน้ำดี (Bile salt)</span> <em>(ไม่ใช่เอนไซม์!)</em> + <span class="bio-keyterm">Lipase (ลิเพส)</span></td>
+                      <td data-label="ปฏิกิริยาและผลิตภัณฑ์">1) เกลือน้ำดีตีไขมันแตกเป็นหยดเล็กแขวนลอยในน้ำ (<span class="bio-keyterm">อิมัลชัน / Emulsion</span>)<br>2) <strong>Lipase</strong> ย่อยอิมัลชัน → <strong>กรดไขมัน, กลีเซอรอล, โมโนกลีเซอไรด์</strong><br>3) เกลือน้ำดีช่วยฟอร์ม Micelle และถูกดูดซึมกลับไปใช้ใหม่ที่ตับทางลำไส้ใหญ่</td>
+                    </tr>
+                    <tr>
+                      <td data-label="สารอาหาร"><strong>กรดนิวคลิอิก</strong><br>(DNA &amp; RNA)</td>
+                      <td data-label="แหล่งสร้าง">ตับอ่อน + ผนังลำไส้เล็ก</td>
+                      <td data-label="เอนไซม์ / สารช่วยย่อย"><span class="bio-keyterm">Ribonuclease (RNase)</span>, <span class="bio-keyterm">Deoxyribonuclease (DNase)</span>, <span class="bio-keyterm">Nucleotidase</span>, Nucleosidase, Phosphatase</td>
+                      <td data-label="ปฏิกิริยาและผลิตภัณฑ์">• <strong>RNase:</strong> RNA → นิวคลีโอไทด์<br>• <strong>DNase:</strong> DNA → นิวคลีโอไทด์<br>• <strong>Nucleotidase:</strong> นิวคลีโอไทด์ → นิวคลีโอไซด์ + ฟอสเฟต<br>• <strong>Nucleosidase/Phosphatase:</strong> → เบสไนโตรเจน, น้ำตาล, ฟอสเฟต</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- ================= BIO CHAPTER 4: การดูดซึม วิลลัส ลำไส้ใหญ่ ================= -->
+            <div class="learn-chapter-card" data-ch="bio_ch4">
+              <span class="learn-chapter-badge" style="background: linear-gradient(135deg, #ec4899, #db2777);">🩸 บทที่ 4</span>
+              <h3 class="learn-chapter-title">การดูดซึมสารอาหาร (กระเพาะ vs ลำไส้เล็ก), วิลลัส, ลำไส้ใหญ่ &amp; ไมโครไบโอม</h3>
+
+              <h4 class="learn-section-subtitle">🎯 4.1 กระเพาะอาหาร vs ลำไส้เล็ก: ดูดซึมอะไรบ้าง? และใช้วิธีใด?</h4>
+              <div class="learn-table-responsive">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 24%;">อวัยวะ / สารอาหาร</th>
+                      <th style="width: 34%;">สิ่งที่ดูดซึมได้</th>
+                      <th style="width: 42%;">กลไกการลำเลียงเข้าเซลล์บุผิว (ออกสอบบ่อย!)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="อวัยวะ / สารอาหาร"><strong>กระเพาะอาหาร</strong><br>(Stomach)</td>
+                      <td data-label="สิ่งที่ดูดซึมได้"><span class="bio-keyterm">แอลกอฮอล์, คาเฟอีน และยาบางชนิด</span></td>
+                      <td data-label="กลไกการลำเลียง">ดูดซึมสารอาหารได้น้อยมาก (แทบไม่ได้ดูดซึมสารอาหารหลัก)</td>
+                    </tr>
+                    <tr>
+                      <td data-label="อวัยวะ / สารอาหาร"><strong>ลำไส้เล็ก: กลูโคส &amp; กาแล็กโทส</strong></td>
+                      <td data-label="สิ่งที่ดูดซึมได้">ดูดซึมมากที่สุดที่ <span class="bio-keyterm">Jejunum &amp; Ileum</span></td>
+                      <td data-label="กลไกการลำเลียง"><span class="bio-keyterm">แอกทีฟทรานสปอร์ต (Active transport)</span> ผ่าน <em>Na⁺-glucose symport (SGLT)</em> อาศัย Na⁺-K⁺ pump (ใช้ ATP) → ออกสู่หลอดเลือดฝอยผ่าน <strong>GLUT2</strong></td>
+                    </tr>
+                    <tr>
+                      <td data-label="อวัยวะ / สารอาหาร"><strong>ลำไส้เล็ก: ฟรักโทส</strong><br>(Fructose)</td>
+                      <td data-label="สิ่งที่ดูดซึมได้">น้ำตาลโมเลกุลเดี่ยว (Monosaccharide)</td>
+                      <td data-label="กลไกการลำเลียง"><span class="bio-keyterm">การแพร่แบบฟาซิลิเทต (Facilitated diffusion)</span> ไม่ใช้ ATP → ออกด้านล่างผ่านตัวพา <strong>GLUT2</strong></td>
+                    </tr>
+                    <tr>
+                      <td data-label="อวัยวะ / สารอาหาร"><strong>ลำไส้เล็ก: กรดแอมิโน</strong><br>(Amino acid)</td>
+                      <td data-label="สิ่งที่ดูดซึมได้">หน่วยย่อยของโปรตีน</td>
+                      <td data-label="กลไกการลำเลียง"><span class="bio-keyterm">แอกทีฟทรานสปอร์ต</span> (อาศัย Na⁺ cotransport + Na⁺-K⁺ pump) → ออกด้าน serosal ผ่าน facilitated transporter เข้า Portal vein</td>
+                    </tr>
+                    <tr>
+                      <td data-label="อวัยวะ / สารอาหาร"><strong>ลำไส้เล็ก: กลีเซอรอล &amp; กรดไขมัน</strong></td>
+                      <td data-label="สิ่งที่ดูดซึมได้">กรดไขมัน, กลีเซอรอล, โมโนกลีเซอไรด์, วิตามินละลายไขมัน (A,D,E,K)</td>
+                      <td data-label="กลไกการลำเลียง"><span class="bio-keyterm">การแพร่แบบธรรมดา (Simple diffusion)</span> เข้าไมโครวิลลัสได้โดยตรง</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4 class="learn-section-subtitle">🖐️ 4.2 โครงสร้างเพิ่มพื้นที่ผิวคล้ายนิ้วมือ: วิลลัส (Villus) &amp; ไมโครวิลลัส (Microvillus)</h4>
+              <div class="learn-def-box" style="border-left-color: #ec4899;">
+                • <strong><span class="bio-keyterm">วิลลัส (Villus / พหูพจน์ Villi)</span>:</strong> ผนังด้านในลำไส้เล็กเป็นเซลล์บุผิวชั้นเดียว มีส่วนยื่นเล็กๆ <strong>คล้ายนิ้วมือจำนวนมาก</strong> มีความหนาแน่นประมาณ <strong>20–40 หน่วยต่อ 1 ตร.มม.</strong> ทำให้มีพื้นที่ผิวรวมประมาณ <strong>200–300 ตร.ม.</strong><br>
+                • ภายในวิลลัสแต่ละอันประกอบด้วย: <strong>1) หลอดเลือดฝอย (Blood capillaries)</strong> และ <strong>2) หลอดน้ำเหลืองฝอย (<span class="bio-keyterm">Lacteal</span>)</strong><br>
+                • <strong><span class="bio-keyterm">ไมโครวิลลัส (Microvillus)</span>:</strong> ส่วนยื่นเล็กๆ ด้านนอกเซลล์บุผิวของวิลลัส (<em>brush border at apical surface</em>) ช่วยเพิ่มพื้นที่ผิวในการดูดซึมมากขึ้นไปอีก
+              </div>
+
+              <h4 class="learn-section-subtitle">🛤️ 4.3 เส้นทางลำเลียงหลังดูดซึม (2 เส้นทาง — ห้ามสับสน!)</h4>
+              <div class="learn-grid-2">
+                <div class="learn-box-internal" style="border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.05);">
+                  <div class="learn-factor-title">❤️ 1. เส้นทางหลอดเลือดฝอย (ผ่านตับ)</div>
+                  <ul class="learn-factor-list">
+                    <li>• <strong>สารอาหาร:</strong> <span class="bio-keyterm">กรดแอมิโน, มอโนแซ็กคาไรด์, วิตามินบางชนิด (ละลายน้ำ), ธาตุอาหาร</span></li>
+                    <li>• <strong>เส้นทาง:</strong> ไมโครวิลลัส → หลอดเลือดฝอย → <span class="bio-keyterm">เฮพาทิกพอทัลเวน (Hepatic portal vein)</span> → <strong>ตับ</strong> (กำจัดสารพิษ &amp; ทำลายจุลินทรีย์) → <span class="bio-keyterm">เฮพาทิกเวน (Hepatic vein)</span> → <strong>หัวใจ</strong></li>
+                  </ul>
+                </div>
+                <div class="learn-box-external" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.06);">
+                  <div class="learn-factor-title">💚 2. เส้นทางหลอดน้ำเหลืองฝอย (ไม่ผ่านตับ!)</div>
+                  <ul class="learn-factor-list">
+                    <li>• <strong>สารอาหาร:</strong> <span class="bio-keyterm">กรดไขมัน, กลีเซอรอล, วิตามินที่ละลายในลิพิด</span> (โมเลกุลใหญ่)</li>
+                    <li>• <strong>กระบวนการในเซลล์บุผิว:</strong><br>1) กรดไขมัน+กลีเซอรอล → สังเคราะห์ใน <span class="bio-keyterm">เอนโดพลาสมิกเรติคูลัม (ER)</span> เป็น <strong>ไตรกลีเซอไรด์</strong><br>2) ไตรกลีเซอไรด์ + โปรตีน + ลิพิด/คอเลสเตอรอล ใน <span class="bio-keyterm">กอลจิคอมเพล็กซ์ (Golgi complex)</span> → เป็น <span class="bio-keyterm">ไคโลไมครอน (Chylomicron)</span></li>
+                    <li>• <strong>เส้นทาง:</strong> ออกนอกเซลล์เข้า <span class="bio-keyterm">หลอดน้ำเหลืองฝอย (Lacteal)</span> → หลอดน้ำเหลือง → หลอดเลือดเวนก่อนเข้า<strong>หัวใจ โดยไม่ผ่านตับ</strong>!</li>
+                  </ul>
+                </div>
+              </div>
+
+              <h4 class="learn-section-subtitle">🚽 4.4 ลำไส้ใหญ่ (Large Intestine), การถ่ายอุจจาระ &amp; ไมโครไบโอม</h4>
+              <div class="learn-def-box">
+                • กากอาหาร + ธาตุอาหารบางส่วน + น้ำ + วิตามินที่เหลือจากลำไส้เล็ก ผ่าน <strong>หูรูด (<span class="bio-keyterm">ileocecal valve</span>)</strong> เข้าลำไส้ใหญ่ (มนุษย์ยาว ~ <strong>1.5 เมตร</strong>)<br>
+                • <strong>3 ส่วนของลำไส้ใหญ่:</strong><br>
+                &nbsp;&nbsp;1. <span class="bio-keyterm">ซีกัม (Caecum / Cecum)</span> — ต่อกับลำไส้เล็ก มี <span class="bio-keyterm">ไส้ติ่ง (Appendix)</span> เกี่ยวกับภูมิคุ้มกันและเป็นที่อยู่ของจุลินทรีย์ที่มีประโยชน์<br>
+                &nbsp;&nbsp;2. <span class="bio-keyterm">โคลอน (Colon)</span> — ส่วนใหญ่สุด (Ascending, Transverse, Descending, Sigmoid colon; มี Haustra, Teniae coli)<br>
+                &nbsp;&nbsp;3. <span class="bio-keyterm">ไส้ตรง (Rectum)</span> — เก็บกากอาหาร (อุดมด้วยจุลินทรีย์และเซลลูโลส) ต่อกับ <span class="bio-keyterm">ทวารหนัก (Anus)</span><br>
+                • <strong>หน้าที่ผนังลำไส้ใหญ่:</strong> ดูดซึม <strong>น้ำ, วิตามิน, เกลือแร่/ธาตุอาหาร</strong> + <strong>ขับเมือกหล่อลื่น</strong>ช่วยเคลื่อนกากอาหารแบบ <em>peristalsis</em><br>
+                • <strong>ไมโครไบโอม (<span class="bio-keyterm">Microbiome</span>):</strong> กลุ่มจุลินทรีย์ทั้งหมดในสภาวะแวดล้อมหนึ่ง ส่วนใหญ่ไม่เป็นอันตราย:<br>
+                &nbsp;&nbsp;• <span class="bio-keyterm">Escherichia coli (E. coli)</span>: พบในลำไส้ใหญ่ กินสารอาหารจากกากอาหาร ช่วยสังเคราะห์ <span class="bio-keyterm">วิตามิน K, B7 (ไบโอติน), B9 (กรดโฟลิก) และ B12</span><br>
+                &nbsp;&nbsp;• <span class="bio-keyterm">Helicobacter pylori (H. pylori)</span>: พบในกระเพาะอาหาร มีโอกาสเกิดแผลในกระเพาะ เนื้องอก และมะเร็ง<br>
+                • <strong>เวลาเดินทางของอาหาร:</strong> ปาก → ลำไส้ใหญ่ <strong>4 ชม.</strong> | อยู่ในโคลอน <strong>8–9 ชม.</strong> | ถึงไส้ตรง <strong>3–4 ชม.</strong> (รวมอยู่ในลำไส้ใหญ่ <strong>12–24 ชม.</strong>)
+              </div>
+            </div>
+
+            <!-- ================= BIO CHAPTER 5: จุลินทรีย์ เซลล์เดียว & สัตว์ไม่มีกระดูกสันหลัง ================= -->
+            <div class="learn-chapter-card" data-ch="bio_ch5">
+              <span class="learn-chapter-badge" style="background: linear-gradient(135deg, #0ea5e9, #0284c7);">🦠 บทที่ 5</span>
+              <h3 class="learn-chapter-title">การย่อยของจุลินทรีย์ สิ่งมีชีวิตเซลล์เดียว &amp; สัตว์ไม่มีทางเดินอาหาร / ไม่สมบูรณ์</h3>
+
+              <div class="learn-def-box" style="border-left-color: #0ea5e9;">
+                <strong>❓ ทำไมสิ่งมีชีวิตต้องกินอาหาร:</strong> 1) เพื่อให้ได้พลังงาน (ATP) 2) ได้อินทรีย์สารสังเคราะห์ส่วนประกอบร่างกาย 3) ได้สารอาหารจำเป็นที่สังเคราะห์เองไม่ได้ 4 กลุ่ม ได้แก่ <span class="bio-keyterm">Essential amino acids, Essential fatty acids, Vitamins (coenzyme), Minerals (cofactor)</span>
+              </div>
+
+              <div class="learn-table-responsive">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 22%;">สิ่งมีชีวิต / กลุ่ม</th>
+                      <th style="width: 22%;">ประเภททางเดินอาหาร / รูปแบบย่อย</th>
+                      <th style="width: 56%;">โครงสร้างพิเศษ &amp; กลไกการย่อย (จุดเน้นเติมคำ!)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="สิ่งมีชีวิต"><strong>แบคทีเรีย &amp; เห็ดรา</strong><br>(เช่น <span class="bio-keyterm">ยีสต์</span>)</td>
+                      <td data-label="รูปแบบการย่อย">ย่อย<strong>ภายนอกเซลล์</strong><br>(Extracellular)</td>
+                      <td data-label="โครงสร้าง &amp; กลไก">ปล่อยเอนไซม์ออกมาย่อยนอกเซลล์แล้วดูดซึม; เช่น <strong>ยีสต์</strong>ปล่อยเอนไซม์ <span class="bio-keyterm">อินเวอร์เทส (Invertase)</span> ย่อยน้ำตาลซูโครส → <strong>ฟรักโทส + กลูโคส</strong></td>
+                    </tr>
+                    <tr>
+                      <td data-label="สิ่งมีชีวิต"><strong>อะมีบา (<span class="bio-keyterm">Amoeba</span>)</strong><br>(เซลล์เดียว)</td>
+                      <td data-label="รูปแบบการย่อย">ไม่มีอวัยวะย่อย<br>ย่อย<strong>ภายในเซลล์</strong></td>
+                      <td data-label="โครงสร้าง &amp; กลไก">ยื่นไซโทพลาซึมเรียกว่า <span class="bio-keyterm">ซูโดโพเดียม (Pseudopodium)</span> โอบล้อมแบบ <span class="bio-keyterm">Phagocytosis</span> → เกิด <em>food vacuole</em> รวมกับ <span class="bio-keyterm">ไลโซโซม (Lysosome)</span> (มีเอนไซม์ไลโซไซม์) → ขับกากทะลุเยื่อหุ้มเซลล์ (<span class="bio-keyterm">egestion</span>)</td>
+                    </tr>
+                    <tr>
+                      <td data-label="สิ่งมีชีวิต"><strong>พารามีเซียม (<span class="bio-keyterm">Paramecium</span>)</strong><br>(เซลล์เดียว)</td>
+                      <td data-label="รูปแบบการย่อย">ไม่มีอวัยวะย่อย<br>ย่อย<strong>ภายในเซลล์</strong></td>
+                      <td data-label="โครงสร้าง &amp; กลไก">ใช้ <span class="bio-keyterm">ซีเลีย (Cilia)</span> ที่บริเวณ <span class="bio-keyterm">ร่องปาก (Oral groove)</span> โบกพัดอาหารเข้าช่องเปิด <span class="bio-keyterm">ไซโตสโตม (Cytostome)</span> → food vacuole + lysosome → ขับกากออกช่องเปิดที่แน่นอนคือ <span class="bio-keyterm">Anal pore</span></td>
+                    </tr>
+                    <tr>
+                      <td data-label="สิ่งมีชีวิต"><strong>ฟองน้ำ (<span class="bio-keyterm">Sponge</span>)</strong></td>
+                      <td data-label="รูปแบบการย่อย"><strong>ไม่มีทางเดินอาหาร</strong><br>ย่อย<strong>ภายในเซลล์ 100%</strong></td>
+                      <td data-label="โครงสร้าง &amp; กลไก">น้ำเข้าทางรู <em>porocytes</em> → เซลล์ปลอกคอ <span class="bio-keyterm">โคแอนโนไซต์ (Choanocyte / Collar cell)</span> โบกจับอาหารด้วยเมือก &amp; ฟาโกไซโทซิสสร้าง <em>food vacuole</em> → ย่อยและส่งต่อด้วยเซลล์ <span class="bio-keyterm">อะมีโบไซต์ (Amoebocyte)</span> (น้ำออกทางช่อง <em>osculum</em>)</td>
+                    </tr>
+                    <tr>
+                      <td data-label="สิ่งมีชีวิต"><strong>ไฮดรา (<span class="bio-keyterm">Hydra</span>)</strong><br>(ซีเลนเทอเรต)</td>
+                      <td data-label="รูปแบบการย่อย"><strong>ไม่สมบูรณ์</strong> (1 ช่องเปิด)<br>ย่อย<strong>นอกเซลล์ + ในเซลล์</strong></td>
+                      <td data-label="โครงสร้าง &amp; กลไก">เนื้อเยื่อ 2 ชั้น มี <span class="bio-keyterm">เทนทาเคิล (Tentacle)</span> + <span class="bio-keyterm">เข็มพิษ (Nematocyte)</span> เหยื่อเข้าช่อง <span class="bio-keyterm">Gastrovascular cavity</span> → <span class="bio-keyterm">Gland cell</span> ปล่อยน้ำย่อย<strong>นอกเซลล์</strong> → <span class="bio-keyterm">Nutritive cell</span> กลืนเข้ามาย่อยต่อ<strong>ในเซลล์</strong> → ขับกากทางปาก</td>
+                    </tr>
+                    <tr>
+                      <td data-label="สิ่งมีชีวิต"><strong>พลานาเรีย (<span class="bio-keyterm">Planaria</span>)</strong><br>(หนอนตัวแบน)</td>
+                      <td data-label="รูปแบบการย่อย"><strong>ไม่สมบูรณ์</strong> (1 ช่องเปิด)<br>ย่อยนอกตัว + นอกเซลล์ + ในเซลล์</td>
+                      <td data-label="โครงสร้าง &amp; กลไก">ทางเดินอาหารแตกแขนงทั่วตัว มี <span class="bio-keyterm">คอหอย (Pharynx)</span> ยื่นคล้ายท่อต่อจากปาก ปล่อยเอนไซม์ย่อยนอกตัวแล้วดูดเข้าทางเดินอาหาร (ย่อยนอกเซลล์ → เข้าเซลล์ย่อยจนสมบูรณ์) ขับกากทางปาก</td>
+                    </tr>
+                    <tr>
+                      <td data-label="สิ่งมีชีวิต"><strong>พยาธิใบไม้ (<span class="bio-keyterm">Fluke</span>)</strong></td>
+                      <td data-label="รูปแบบการย่อย"><strong>ไม่สมบูรณ์</strong> (มีปาก ไม่มีทวาร)<br>ย่อยนอกเซลล์ + ในเซลล์</td>
+                      <td data-label="โครงสร้าง &amp; กลไก">คล้ายพลานาเรียแต่ลำไส้ไม่แตกแขนงมากเท่า มีอวัยวะดูดเกาะหัว (<span class="bio-keyterm">Oral sucker</span>) ใช้ดูดเลือดเหยื่อเข้าปาก</td>
+                    </tr>
+                    <tr>
+                      <td data-label="สิ่งมีชีวิต"><strong>พยาธิตัวตืด (<span class="bio-keyterm">Tapeworm</span>)</strong></td>
+                      <td data-label="รูปแบบการย่อย"><strong>ไม่มีทางเดินอาหาร!</strong><br>(ไม่ต้องย่อยเอง)</td>
+                      <td data-label="โครงสร้าง &amp; กลไก">มี <span class="bio-keyterm">sucker</span> รอบหัวเกาะผนังลำไส้ และ <strong>ดูดซึมสารอาหารที่ผู้ถูกอาศัย (host) ย่อยแล้ว</strong> เข้าสู่ร่างกายโดยตรง</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- ================= BIO CHAPTER 6: ทางเดินอาหารสมบูรณ์ & สัตว์เคี้ยวเอื้อง ================= -->
+            <div class="learn-chapter-card" data-ch="bio_ch6">
+              <span class="learn-chapter-badge" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">🐄 บทที่ 6</span>
+              <h3 class="learn-chapter-title">สัตว์ทางเดินอาหารสมบูรณ์ (2 ช่องเปิด) &amp; สัตว์เคี้ยวเอื้อง (4 ห้อง)</h3>
+
+              <div class="learn-def-box" style="border-left-color: #8b5cf6;">
+                <strong>✅ ทางเดินอาหารสมบูรณ์ (Complete digestive tract):</strong> มีช่องเปิด <strong>2 ช่อง</strong> ทำหน้าที่เป็น <strong>ปากและทวารหนักตามลำดับ</strong> พบในสัตว์ตั้งแต่พวก <span class="bio-keyterm">หนอนตัวกลม (Nematode)</span> เป็นต้นไป
+              </div>
+
+              <h4 class="learn-section-subtitle">🐾 6.1 เปรียบเทียบทางเดินอาหารของสัตว์กลุ่มต่างๆ</h4>
+              <div class="learn-table-responsive">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 22%;">ชนิดสัตว์</th>
+                      <th style="width: 44%;">ลำดับทางเดินอาหาร</th>
+                      <th style="width: 34%;">โครงสร้างเด่น / ข้อเปรียบเทียบ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="ชนิดสัตว์"><strong>1. หนอนตัวกลม</strong><br>(<span class="bio-keyterm">Nematode</span>)</td>
+                      <td data-label="ลำดับทางเดินอาหาร">ปาก (mouth) → คอหอย (pharynx) → ลำไส้ (intestine) → ทวารหนัก (anus)</td>
+                      <td data-label="โครงสร้างเด่น"><strong>สัตว์พวกแรก</strong>ที่มีทางเดินอาหารสมบูรณ์; ย่อยและดูดซึมในลำไส้</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดสัตว์"><strong>2. ไส้เดือนดิน</strong><br>(<span class="bio-keyterm">Earthworm</span>)</td>
+                      <td data-label="ลำดับทางเดินอาหาร">ปาก → คอหอย → หลอดอาหาร → <span class="bio-keyterm">กระเพาะพักอาหาร (crop)</span> → <span class="bio-keyterm">กึ๋น (gizzard)</span> → ลำไส้ → ทวารหนัก</td>
+                      <td data-label="โครงสร้างเด่น">ผนังลำไส้ด้านหลังบุ๋มเข้าเพื่อเพิ่มพื้นที่ผิวในการย่อยและดูดซึม เรียกว่า <span class="bio-keyterm">ไทโฟลโซล (Typhlosole)</span></td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดสัตว์"><strong>3. แมลง</strong><br>(<span class="bio-keyterm">Insect</span>)</td>
+                      <td data-label="ลำดับทางเดินอาหาร">ปาก → คอหอย → หลอดอาหาร → ถุงพักอาหาร (<em>crop</em>) → <span class="bio-keyterm">โปรเวนตริคูลัส (proventiculus)</span> → <span class="bio-keyterm">แกสตริกซีกา (gastric ceca)</span> → โคลอน → ไส้ตรง → ทวารหนัก</td>
+                      <td data-label="โครงสร้างเด่น">• <strong>Proventiculus:</strong> กึ๋นบดอาหาร<br>• <strong>Gastric ceca:</strong> สร้างน้ำย่อย<br>• มี <em>Malpighian tubules</em> ขับถ่าย</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดสัตว์"><strong>4. ปลา</strong><br>(<span class="bio-keyterm">Fish</span>)</td>
+                      <td data-label="ลำดับทางเดินอาหาร">ปาก → หลอดอาหาร → กระเพาะ → <span class="bio-keyterm">Pyloric ceca</span> → ลำไส้ → ทวารหนัก</td>
+                      <td data-label="โครงสร้างเด่น">• มี <span class="bio-keyterm">Pyloric ceca</span><br>• <strong>ปลากินพืช vs ปลากินเนื้อ (เช่น ปลาดุก):</strong> ปลากินพืชมีลำไส้ <strong>ยาวและขดมาก</strong> (มี gizzard) ส่วนปลากินเนื้อลำไส้สั้น</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดสัตว์"><strong>5. นก</strong><br>(<span class="bio-keyterm">Bird</span>)</td>
+                      <td data-label="ลำดับทางเดินอาหาร">ปาก → หลอดอาหาร → ถุงพัก (<em>crop</em>) → กระเพาะจริง (<span class="bio-keyterm">proventriculus</span>) → กึ๋น (<span class="bio-keyterm">gizzard</span>) → ลำไส้เล็ก → ceca → ลำไส้ใหญ่ → <span class="bio-keyterm">Cloaca</span></td>
+                      <td data-label="โครงสร้างเด่น">• ไม่มีฟัน จึงใช้กึ๋นบด<br>• <span class="bio-keyterm">Cloaca</span> เป็นทวารร่วม (ย่อย+ปัสสาวะ+สืบพันธุ์)</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชนิดสัตว์"><strong>6. สัตว์เลี้ยงลูกด้วยนม</strong><br>(กินพืช vs กินเนื้อ)</td>
+                      <td data-label="ลำดับทางเดินอาหาร">ช่องปาก → หลอดอาหาร → กระเพาะ → ลำไส้เล็ก → <span class="bio-keyterm">Cecum</span> → โคลอน → ทวารหนัก</td>
+                      <td data-label="โครงสร้างเด่น"><strong>สัตว์กินพืช</strong>มีลำไส้เล็ก ลำไส้ใหญ่ และ <span class="bio-keyterm">Cecum ยาวและใหญ่มาก</span> กว่าสัตว์กินเนื้อ (มีจุลินทรีย์ย่อยเซลลูโลส)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4 class="learn-section-subtitle">🐮 6.2 สัตว์เคี้ยวเอื้อง (วัว, ควาย, แพะ, แกะ) — กระเพาะ 4 ห้อง (ออกสอบ 100%!)</h4>
+              <div class="learn-step-flow" style="border-color: rgba(139, 92, 246, 0.35); background: rgba(139, 92, 246, 0.06);">
+                <span class="learn-flow-node">1. <strong>Rumen (ผ้าขี้ริ้ว)</strong> → หมักจุลินทรีย์ / เป็นก้อน Cud</span>
+                <span class="learn-flow-arrow">→</span>
+                <span class="learn-flow-node">2. <strong>Reticulum (รังผึ้ง)</strong> → ย่อยเซลลูโลส &amp; <strong>สำรอก Cud กลับไปเคี้ยวใหม่!</strong></span>
+                <span class="learn-flow-arrow">→</span>
+                <span class="learn-flow-node">3. <strong>Omasum (สามสิบกลีบ)</strong> → ดูดซึมน้ำ &amp; บดผสม</span>
+                <span class="learn-flow-arrow">→</span>
+                <span class="learn-flow-node">4. <strong>Abomasum (กระเพาะแท้จริง)</strong> → หลั่งเอนไซม์ย่อยโปรตีน!</span>
+              </div>
+
+              <div class="learn-table-responsive">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 24%;">ชื่อกระเพาะ 4 ห้อง</th>
+                      <th style="width: 20%;">ชื่อเรียกภาษาไทย</th>
+                      <th style="width: 56%;">หน้าที่สำคัญ &amp; จุดเน้นออกสอบ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="ชื่อกระเพาะ"><strong>1. <span class="bio-keyterm">Rumen</span></strong></td>
+                      <td data-label="ชื่อไทย"><strong>กระเพาะผ้าขี้ริ้ว</strong></td>
+                      <td data-label="หน้าที่สำคัญ">ใหญ่สุด มีแบคทีเรียและโพรโทซัวช่วย <strong>ย่อยเซลลูโลส</strong>, สังเคราะห์ <strong>กรดอะมิโนจากยูเรียและแอมโมเนีย</strong>, สังเคราะห์กรดไขมันและวิตามิน B12; อาหารรวมตัวเป็นก้อนเรียกว่า <span class="bio-keyterm">คัด (Cud)</span></td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชื่อกระเพาะ"><strong>2. <span class="bio-keyterm">Reticulum</span></strong></td>
+                      <td data-label="ชื่อไทย"><strong>กระเพาะรังผึ้ง</strong></td>
+                      <td data-label="หน้าที่สำคัญ">มีจุลินทรีย์ย่อยเซลลูโลส บดผสมอาหาร และทำหน้าที่ <strong>สำรอก (นำ cud) กลับไปเคี้ยวใหม่ที่ปาก</strong></td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชื่อกระเพาะ"><strong>3. <span class="bio-keyterm">Omasum</span></strong></td>
+                      <td data-label="ชื่อไทย"><strong>กระเพาะสามสิบกลีบ</strong></td>
+                      <td data-label="หน้าที่สำคัญ">รับ cud ที่กลืนกลับเข้ามา ทำหน้าที่ <strong>ดูดซึมน้ำ</strong> และบดผสมอาหาร (<em>หมายเหตุ: 3 ส่วนแรกถือเป็นส่วนขยายของหลอดอาหาร!</em>)</td>
+                    </tr>
+                    <tr>
+                      <td data-label="ชื่อกระเพาะ"><strong>4. <span class="bio-keyterm">Abomasum</span></strong></td>
+                      <td data-label="ชื่อไทย"><strong>กระเพาะอาหารที่แท้จริง</strong></td>
+                      <td data-label="หน้าที่สำคัญ"><strong>กระเพาะแท้จริงเพียงห้องเดียว!</strong> มีน้ำย่อย/เอนไซม์ย่อยโปรตีน เป็นการย่อยตามปกติก่อนส่งเข้าลำไส้เล็ก</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="learn-highlight-box" style="border-left-color: #8b5cf6; background: rgba(139, 92, 246, 0.08);">
+                <h4 style="font-size: 1rem; font-weight: 800; color: #7c3aed; margin-bottom: 0.4rem;">🌿 กินหญ้าอย่างเดียว แต่ได้สารอาหารครบมาจากไหน? (สไลด์หน้า 48)</h4>
+                <p style="font-size: 0.9rem; line-height: 1.65; margin: 0;">
+                  • <strong>น้ำตาลกลูโคส:</strong> ได้จาก <strong>การย่อยเซลลูโลสของจุลินทรีย์</strong><br>
+                  • <strong>กรดไขมัน:</strong> ได้จาก <strong>การย่อยเซลลูโลสของจุลินทรีย์</strong><br>
+                  • <strong>กรดอะมิโน:</strong> ได้จาก 3 แหล่ง → 1) พืชที่กิน 2) แอมโมเนียและยูเรียที่เกิดจากการหมักของจุลินทรีย์ 3) <span class="bio-keyterm">เซลล์ของจุลินทรีย์ที่ถูกย่อย</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- CTA Start Quiz Button for Biology -->
+            <div class="learn-cta-box" style="margin-top: 1.75rem; border-color: rgba(16, 185, 129, 0.35);">
+              <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.5rem;">พร้อมพิชิตข้อสอบชีววิทยา (ปรนัย + เติมคำ) แล้วหรือยัง? 🧬</h3>
+              <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                คลังข้อสอบ 150 ข้อ (ปรนัย 100 + เติมคำให้ครบถ้วน 50 ข้อ) ตรงสไลด์ 100% พร้อมระบบสุ่มไม่ซ้ำรอบ
+              </p>
+              <button id="btn-biology-start-test-now" class="btn-primary" style="width: auto; padding: 0.85rem 2.25rem; font-size: 1.05rem; background: linear-gradient(135deg, #10b981, #059669);" type="button" onclick="window.examApp?.switchTab('quiz'); window.examApp?.startQuiz();">
+                🚀 เริ่มทำแบบทดสอบชีววิทยาเลย
+              </button>
+            </div>
+
+          </div><!-- end learn-content-biology -->
+
         </div></section>
     </div>
 
@@ -1837,8 +2441,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="questions_data.js?v=20261124_13"></script>
-  <script src="app.js?v=20261124_13"></script>
+  <script src="questions_data.js?v=20261201_14"></script>
+  <script src="app.js?v=20261201_14"></script>
   <!-- ================= EXPAND SUBJECT / LESSON MODAL ================= -->
   <div id="expand-subject-modal" class="wizard-modal-backdrop" style="display: none;">
     <div class="wizard-card" style="max-width: 540px;">

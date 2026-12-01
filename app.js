@@ -14,16 +14,17 @@ class ExamApp {
       Object.assign(this.subjectsData, customSub);
     } catch (e) {}
 
-    this.currentSubject = localStorage.getItem('rywreviewer_active_subject') || 'thurakid';
-    if (!this.subjectsData[this.currentSubject]) this.currentSubject = 'thurakid';
+    this.currentSubject = localStorage.getItem('rywreviewer_active_subject') || (this.subjectsData.biology ? 'biology' : 'thurakid');
+    if (!this.subjectsData[this.currentSubject]) this.currentSubject = this.subjectsData.biology ? 'biology' : 'thurakid';
     this.currentLesson = 'all';
 
     this.allQuestions = this.subjectsData[this.currentSubject].questions || [];
     this.quizQuestions = [];
     this.currentIndex = 0;
-    this.userAnswers = {}; // { [qId]: { selected: number, isCorrect: boolean } }
+    this.userAnswers = {}; // { [qId]: { selected: number|string, isCorrect: boolean } }
     this.bookmarkedIds = new Set(JSON.parse(localStorage.getItem('rywreviewer_bookmarks') || localStorage.getItem('bizexam_bookmarks') || '[]'));
     this.eliminatedChoices = {}; // { [qId]: Set of eliminated indices }
+    this.fillHintsUsed = new Set(); // { qId } for fill-in-the-blank hints
     this.streakCount = 0;
     this.maxStreak = 0;
     this.exp = parseInt(localStorage.getItem('rywreviewer_exp') || '0', 10);
@@ -33,6 +34,7 @@ class ExamApp {
       difficulty: 'all',
       count: 30,
       mode: 'practice', // 'practice' or 'exam'
+      questionFormat: 'all', // 'all' | 'mcq' | 'fill'
       shuffleQuestions: true,
       soundEnabled: true
     };
@@ -314,6 +316,17 @@ class ExamApp {
         document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
         card.classList.add('active');
         this.config.mode = card.dataset.mode;
+        this.playSound('click');
+      });
+    });
+
+    // Config: Question Format pills (All / MCQ / Fill-in-the-blank)
+    document.querySelectorAll('.format-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.format-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        this.config.questionFormat = pill.dataset.format || 'all';
+        this.updateAvailableCounts();
         this.playSound('click');
       });
     });
@@ -781,8 +794,19 @@ class ExamApp {
   // --- QUIZ SETUP & FLOW ---
   updateAvailableCounts() {
     let pool = this.allQuestions;
+    if (this.currentLesson && this.currentLesson !== 'all') {
+      pool = pool.filter(q => q.lesson_id === this.currentLesson);
+    }
     if (this.config.difficulty !== 'all') {
       pool = pool.filter(q => q.difficulty === this.config.difficulty);
+    }
+    const hasFill = this.allQuestions.some(q => q.type === 'fill');
+    if (hasFill && this.config.questionFormat && this.config.questionFormat !== 'all') {
+      if (this.config.questionFormat === 'fill') {
+        pool = pool.filter(q => q.type === 'fill');
+      } else {
+        pool = pool.filter(q => q.type !== 'fill');
+      }
     }
     const maxCount = pool.length;
 
@@ -879,8 +903,9 @@ class ExamApp {
     const letters = ['ก', 'ข', 'ค', 'ง'];
 
     if (customQuestions) {
-      // Re-randomize choices order for custom retry questions so students truly understand
+      // Re-randomize choices order for custom retry MCQ questions so students truly understand
       this.quizQuestions = customQuestions.map(q => {
+        if (q.type === 'fill') return { ...q };
         const correctChoiceText = q.choices[q.answer];
         const shuffledChoices = this.shuffleArray(q.choices);
         const newAnswerIdx = shuffledChoices.indexOf(correctChoiceText);
@@ -899,11 +924,18 @@ class ExamApp {
       if (this.config.difficulty !== 'all') {
         pool = pool.filter(q => q.difficulty === this.config.difficulty);
       }
+      const hasFill = pool.some(q => q.type === 'fill');
+      const fmt = hasFill ? (this.config.questionFormat || 'all') : 'all';
+      if (fmt === 'fill') {
+        pool = pool.filter(q => q.type === 'fill');
+      } else if (fmt === 'mcq') {
+        pool = pool.filter(q => q.type !== 'fill');
+      }
 
       // ==========================================
-      // ANTI-REPETITION ENGINE (สุ่มไม่ซ้ำข้อจนกว่าจะครบ 150 ข้อ)
+      // ANTI-REPETITION ENGINE (สุ่มไม่ซ้ำข้อจนกว่าจะครบชุด)
       // ==========================================
-      const seenKey = `rywreviewer_seen_${this.currentSubject}_${this.currentLesson}_${this.config.difficulty}`;
+      const seenKey = `rywreviewer_seen_${this.currentSubject}_${this.currentLesson}_${this.config.difficulty}_${fmt}`;
       let seenIds = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'));
 
       // Filter questions not seen in current rotation
@@ -945,8 +977,9 @@ class ExamApp {
       // Final shuffle of selected questions
       chosen = this.shuffleArray(chosen);
 
-      // Randomize choice order for every question (so ก, ข, ค, ง move every time!)
+      // Randomize choice order for MCQ questions (so ก, ข, ค, ง move every time!)
       this.quizQuestions = chosen.map(q => {
+        if (q.type === 'fill') return { ...q };
         const correctChoiceText = q.choices[q.answer];
         const shuffledChoices = this.shuffleArray(q.choices);
         const newAnswerIdx = shuffledChoices.indexOf(correctChoiceText);
@@ -967,6 +1000,7 @@ class ExamApp {
     this.currentIndex = 0;
     this.userAnswers = {};
     this.eliminatedChoices = {};
+    this.fillHintsUsed = new Set();
     this.streakCount = 0;
     this.maxStreak = 0;
     this.isSubmitted = false;
@@ -1046,11 +1080,23 @@ class ExamApp {
       this.btnBookmark.innerHTML = `☆ ติดดาว`;
     }
 
-    // 50:50 button state
+    const isFill = q.type === 'fill';
+
+    // 50:50 button state (or Hint button for Fill-in-the-blank)
     if (!answered) {
       this.btnFiftyFifty.style.display = 'inline-flex';
-      this.btnFiftyFifty.disabled = eliminated.size > 0;
-      this.btnFiftyFifty.style.opacity = eliminated.size > 0 ? '0.4' : '1';
+      if (isFill) {
+        const usedHint = this.fillHintsUsed && this.fillHintsUsed.has(q.id);
+        this.btnFiftyFifty.innerHTML = '💡 คำใบ้';
+        this.btnFiftyFifty.title = 'ขอคำใบ้ตัวอักษรแรกสำหรับข้อเติมคำ';
+        this.btnFiftyFifty.disabled = usedHint;
+        this.btnFiftyFifty.style.opacity = usedHint ? '0.4' : '1';
+      } else {
+        this.btnFiftyFifty.innerHTML = '✂️ ตัดช้อยส์ 50:50';
+        this.btnFiftyFifty.title = 'ตัดช้อยส์ที่ผิดออก 2 ข้อ (50:50)';
+        this.btnFiftyFifty.disabled = eliminated.size > 0;
+        this.btnFiftyFifty.style.opacity = eliminated.size > 0 ? '0.4' : '1';
+      }
     } else {
       this.btnFiftyFifty.style.display = 'none';
     }
@@ -1058,60 +1104,134 @@ class ExamApp {
     // Question Text
     this.questionTextEl.textContent = `${this.currentIndex + 1}. ${q.question}`;
 
-    // Render Choices
+    // Render Choices or Fill-in-the-blank Input
     this.choicesContainer.innerHTML = '';
     const letters = ['ก', 'ข', 'ค', 'ง'];
 
-    q.choices.forEach((choiceText, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'choice-btn';
-      btn.dataset.index = idx;
+    if (isFill) {
+      const box = document.createElement('div');
+      box.className = 'fill-blank-box';
 
-      if (eliminated.has(idx)) {
-        btn.classList.add('eliminated');
+      const tip = document.createElement('div');
+      tip.className = 'fill-blank-tip';
+      tip.innerHTML = '<span>✍️ ข้อสอบเติมคำ (Fill-in-the-Blank): พิมพ์คำตอบภาษาไทยหรือภาษาอังกฤษ แล้วกด <strong>ตรวจคำตอบ</strong> หรือ Enter</span>';
+      box.appendChild(tip);
+
+      if (this.fillHintsUsed && this.fillHintsUsed.has(q.id) && !answered) {
+        const hintEl = document.createElement('div');
+        hintEl.className = 'fill-hint-banner';
+        hintEl.textContent = `💡 คำใบ้: ${q.hint || this.buildDefaultFillHint(q.answerText)}`;
+        box.appendChild(hintEl);
       }
 
-      const keySpan = document.createElement('span');
-      keySpan.className = 'choice-key';
-      keySpan.textContent = letters[idx];
+      const row = document.createElement('div');
+      row.className = 'fill-blank-input-row';
 
-      const textSpan = document.createElement('span');
-      textSpan.className = 'choice-text';
-      textSpan.textContent = choiceText;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'fill-blank-input';
+      input.className = 'fill-blank-input';
+      input.placeholder = 'พิมพ์คำตอบที่นี่ (เช่น วิลลัส หรือ villus)...';
+      input.autocomplete = 'off';
 
-      btn.appendChild(keySpan);
-      btn.appendChild(textSpan);
-
-      // Instant Visual Feedback when answered:
-      // Always show right (green) or wrong (red) and reveal correct choice!
       if (answered !== undefined) {
-        if (idx === q.answer) {
-          btn.classList.add('correct-choice');
-          const checkMark = document.createElement('span');
-          checkMark.style = 'color:#059669; font-weight:800; font-size:1.1rem; margin-left:auto;';
-          checkMark.textContent = '✓';
-          btn.appendChild(checkMark);
-        } else if (idx === answered.selected) {
-          btn.classList.add('wrong-choice');
-          const crossMark = document.createElement('span');
-          crossMark.style = 'color:#dc2626; font-weight:800; font-size:1.1rem; margin-left:auto;';
-          crossMark.textContent = '✗';
-          btn.appendChild(crossMark);
-        }
-        btn.classList.add('disabled');
+        input.value = answered.selected || '';
+        input.disabled = true;
+        input.classList.add(answered.isCorrect ? 'is-correct' : 'is-wrong');
       }
 
-      btn.addEventListener('click', () => this.handleAnswerSelect(q, idx));
-      this.choicesContainer.appendChild(btn);
-    });
+      const submitBtn = document.createElement('button');
+      submitBtn.type = 'button';
+      submitBtn.id = 'btn-fill-submit';
+      submitBtn.className = 'fill-blank-submit-btn';
+      submitBtn.textContent = answered !== undefined ? (answered.isCorrect ? '✓ ถูกต้อง' : '✗ เฉลยแล้ว') : '✓ ตรวจคำตอบ';
+      submitBtn.disabled = answered !== undefined;
+
+      submitBtn.addEventListener('click', () => this.handleFillBlankSubmit(q, input.value));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (answered === undefined) {
+            this.handleFillBlankSubmit(q, input.value);
+          } else {
+            this.navigate(1);
+          }
+        }
+      });
+
+      row.appendChild(input);
+      row.appendChild(submitBtn);
+      box.appendChild(row);
+
+      if (answered !== undefined) {
+        const reveal = document.createElement('div');
+        reveal.className = 'fill-answer-reveal';
+        reveal.innerHTML = `✅ คำตอบที่ถูกต้อง: <strong>${q.answerText}</strong>`;
+        box.appendChild(reveal);
+      }
+
+      this.choicesContainer.appendChild(box);
+      if (answered === undefined) {
+        setTimeout(() => { try { input.focus(); } catch (e) {} }, 60);
+      }
+    } else {
+      q.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.dataset.index = idx;
+
+        if (eliminated.has(idx)) {
+          btn.classList.add('eliminated');
+        }
+
+        const keySpan = document.createElement('span');
+        keySpan.className = 'choice-key';
+        keySpan.textContent = letters[idx];
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'choice-text';
+        textSpan.textContent = choiceText;
+
+        btn.appendChild(keySpan);
+        btn.appendChild(textSpan);
+
+        // Instant Visual Feedback when answered:
+        // Always show right (green) or wrong (red) and reveal correct choice!
+        if (answered !== undefined) {
+          if (idx === q.answer) {
+            btn.classList.add('correct-choice');
+            const checkMark = document.createElement('span');
+            checkMark.style = 'color:#059669; font-weight:800; font-size:1.1rem; margin-left:auto;';
+            checkMark.textContent = '✓';
+            btn.appendChild(checkMark);
+          } else if (idx === answered.selected) {
+            btn.classList.add('wrong-choice');
+            const crossMark = document.createElement('span');
+            crossMark.style = 'color:#dc2626; font-weight:800; font-size:1.1rem; margin-left:auto;';
+            crossMark.textContent = '✗';
+            btn.appendChild(crossMark);
+          }
+          btn.classList.add('disabled');
+        }
+
+        btn.addEventListener('click', () => this.handleAnswerSelect(q, idx));
+        this.choicesContainer.appendChild(btn);
+      });
+    }
 
     // Prominent Thai Explanation Box:
     // When answered, immediately explain why the answer is correct!
     if (answered !== undefined) {
       this.explanationBox.style.display = 'block';
-      this.explanationHeaderTitle.innerHTML = answered.isCorrect
-        ? `<span>🎉 เยี่ยมมาก! ตอบถูกต้อง (คำตอบคือข้อ ${q.answer_letter})</span>`
-        : `<span>💡 ข้อนี้ตอบ <strong>ข้อ ${q.answer_letter}. ${q.choices[q.answer]}</strong> (คำอธิบายเฉลย)</span>`;
+      if (isFill) {
+        this.explanationHeaderTitle.innerHTML = answered.isCorrect
+          ? `<span>🎉 เยี่ยมมาก! เติมคำถูกต้อง (<strong>${q.answerText}</strong>)</span>`
+          : `<span>💡 คำตอบที่ถูกต้องคือ <strong>${q.answerText}</strong> (คำอธิบายเฉลย)</span>`;
+      } else {
+        this.explanationHeaderTitle.innerHTML = answered.isCorrect
+          ? `<span>🎉 เยี่ยมมาก! ตอบถูกต้อง (คำตอบคือข้อ ${q.answer_letter})</span>`
+          : `<span>💡 ข้อนี้ตอบ <strong>ข้อ ${q.answer_letter}. ${q.choices[q.answer]}</strong> (คำอธิบายเฉลย)</span>`;
+      }
       
       this.explanationText.innerHTML = `<strong>เหตุผลที่ถูกต้อง:</strong> ${q.explanation || 'ไม่มีคำอธิบายเพิ่มเติม'}`;
       
@@ -1209,9 +1329,112 @@ class ExamApp {
     }
   }
 
+  normalizeFillAnswer(str) {
+    return (str || '')
+      .toString()
+      .trim()
+      .toLowerCase()
+      .replace(/[\(\)\[\],\.]/g, ' ')
+      .replace(/[-_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  levenshteinDistance(a, b) {
+    const m = a.length, n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[m][n];
+  }
+
+  isFillAnswerCorrect(rawInput, q) {
+    const userNorm = this.normalizeFillAnswer(rawInput);
+    if (!userNorm) return false;
+    const candidates = q.acceptedAnswers && q.acceptedAnswers.length ? q.acceptedAnswers : [q.answerText];
+    for (const cand of candidates) {
+      const candNorm = this.normalizeFillAnswer(cand);
+      if (!candNorm) continue;
+      if (userNorm === candNorm) return true;
+      // Compact match (ignoring spaces inside Thai/English compound words)
+      if (userNorm.replace(/\s+/g, '') === candNorm.replace(/\s+/g, '')) return true;
+      // Allow 1-char minor spelling tolerance only for long English ASCII biological terms (>= 6 chars)
+      if (/^[a-z0-9\s]+$/.test(candNorm) && candNorm.length >= 6 && /^[a-z0-9\s]+$/.test(userNorm)) {
+        if (this.levenshteinDistance(userNorm, candNorm) <= 1) return true;
+      }
+    }
+    return false;
+  }
+
+  buildDefaultFillHint(answerText) {
+    const clean = (answerText || '').trim();
+    if (!clean) return 'ดูคำสำคัญในบทสรุป';
+    const firstPart = clean.split('(')[0].trim();
+    if (firstPart.length <= 2) return `ขึ้นต้นด้วย "${firstPart[0]}"`;
+    return `ขึ้นต้นด้วย "${firstPart.slice(0, 2)}..." (${firstPart.length} ตัวอักษร)`;
+  }
+
+  handleFillBlankSubmit(q, rawValue) {
+    if (this.isSubmitted) return;
+    if (this.userAnswers[q.id] !== undefined) return;
+
+    const trimmed = (rawValue || '').trim();
+    if (!trimmed) {
+      const inp = this.choicesContainer?.querySelector('input');
+      if (inp) {
+        inp.focus();
+        inp.style.animation = 'none';
+        setTimeout(() => { inp.style.animation = 'shakeWrong 0.35s ease'; }, 10);
+      }
+      return;
+    }
+
+    const isCorrect = this.isFillAnswerCorrect(trimmed, q);
+    this.userAnswers[q.id] = {
+      selected: trimmed,
+      isCorrect: isCorrect,
+      question: q
+    };
+
+    if (navigator.vibrate) {
+      navigator.vibrate(isCorrect ? [25] : [50, 40, 50]);
+    }
+
+    this.recordQuestionResult(q, isCorrect);
+
+    if (isCorrect) {
+      this.gainExp(15, 'เติมคำถูก!');
+      this.streakCount++;
+      if (this.streakCount > this.maxStreak) this.maxStreak = this.streakCount;
+      this.playSound(this.streakCount >= 3 ? 'streak' : 'correct');
+    } else {
+      this.streakCount = 0;
+      this.playSound('wrong');
+    }
+
+    this.updateUpperStats();
+    this.renderQuestion();
+  }
+
   triggerFiftyFifty() {
     const q = this.quizQuestions[this.currentIndex];
     if (this.userAnswers[q.id]) return; // Already answered
+
+    if (q.type === 'fill') {
+      if (!this.fillHintsUsed) this.fillHintsUsed = new Set();
+      this.fillHintsUsed.add(q.id);
+      this.playSound('click');
+      this.renderQuestion();
+      return;
+    }
 
     if (!this.eliminatedChoices[q.id]) {
       this.eliminatedChoices[q.id] = new Set();
@@ -1237,9 +1460,11 @@ class ExamApp {
     const q = this.quizQuestions[this.currentIndex];
     const letters = ['ก', 'ข', 'ค', 'ง'];
     let textToSpeak = `ข้อที่ ${this.currentIndex + 1}. ${q.question}. `;
-    q.choices.forEach((c, idx) => {
-      textToSpeak += `ตัวเลือก ${letters[idx]}. ${c}. `;
-    });
+    if (q.type !== 'fill' && Array.isArray(q.choices)) {
+      q.choices.forEach((c, idx) => {
+        textToSpeak += `ตัวเลือก ${letters[idx]}. ${c}. `;
+      });
+    }
 
     const utter = new SpeechSynthesisUtterance(textToSpeak);
     utter.lang = 'th-TH';
@@ -1457,9 +1682,9 @@ class ExamApp {
     const isHigh = percentage >= 75;
 
     if (percentage >= 90) {
-      gradeBadgeText = '🏆 อัจฉริยะธุรกิจ (Master Guru)';
+      gradeBadgeText = '🏆 อัจฉริยะรอบรู้ (Master Guru)';
       gradeBadgeStyle = 'background: #fef3c7; color: #b45309; border: 1px solid #f59e0b;';
-      feedback = 'ยอดเยี่ยมไร้ที่ติ! คุณเข้าใจหลักการประกอบธุรกิจครบถ้วนทุกมิติ พร้อมลงสนามสอบจริงและทำเกรด 4 ได้แน่นอน!';
+      feedback = 'ยอดเยี่ยมไร้ที่ติ! คุณเข้าใจเนื้อหาครบถ้วนทุกมิติ พร้อมลงสนามสอบจริงและทำเกรด 4 ได้แน่นอน!';
       this.launchConfetti();
       this.playSound('fanfare');
     } else if (percentage >= 75) {
@@ -1589,20 +1814,32 @@ class ExamApp {
         ? `<span class="badge" style="background:#dcfce7; color:#15803d;">✓ ถูกต้อง</span>`
         : `<span class="badge" style="background:#fee2e2; color:#b91c1c;">✗ ไม่ถูกต้อง</span>`;
 
-      let choicesHtml = q.choices.map((c, cIdx) => {
-        let extraStyle = '';
-        let icon = '';
-        if (cIdx === q.answer) {
-          extraStyle = 'color:#059669; font-weight:700;';
-          icon = ' ✓ (คำตอบที่ถูกต้อง)';
-        } else if (cIdx === userSelected) {
-          extraStyle = 'color:#dc2626; text-decoration:line-through; font-weight:600;';
-          icon = ' ✗ (คุณเลือก)';
-        }
-        return `<div style="margin: 0.3rem 0; font-size: 0.95rem; ${extraStyle}">
-          <strong>${letters[cIdx]}.</strong> ${c}${icon}
-        </div>`;
-      }).join('');
+      let choicesHtml = '';
+      if (q.type === 'fill') {
+        const userAnsText = ans && ans.selected ? ans.selected : '(ไม่ได้ตอบ)';
+        choicesHtml = `
+          <div style="margin: 0.3rem 0; font-size: 0.95rem; color:${isCorrect ? '#059669' : '#dc2626'}; font-weight:700;">
+            ✍️ คำตอบของคุณ: ${userAnsText}
+          </div>
+          <div style="margin: 0.3rem 0; font-size: 0.95rem; color:#059669; font-weight:700;">
+            ✓ เฉลยที่ถูกต้อง: ${q.answerText}
+          </div>`;
+      } else {
+        choicesHtml = q.choices.map((c, cIdx) => {
+          let extraStyle = '';
+          let icon = '';
+          if (cIdx === q.answer) {
+            extraStyle = 'color:#059669; font-weight:700;';
+            icon = ' ✓ (คำตอบที่ถูกต้อง)';
+          } else if (cIdx === userSelected) {
+            extraStyle = 'color:#dc2626; text-decoration:line-through; font-weight:600;';
+            icon = ' ✗ (คุณเลือก)';
+          }
+          return `<div style="margin: 0.3rem 0; font-size: 0.95rem; ${extraStyle}">
+            <strong>${letters[cIdx]}.</strong> ${c}${icon}
+          </div>`;
+        }).join('');
+      }
 
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
@@ -1650,7 +1887,8 @@ class ExamApp {
     const total = this.quizQuestions.length;
     const pct = Math.round((correct / total) * 100);
 
-    const shareText = `📚 ผลการทำแบบทดสอบทบทวน: การประกอบธุรกิจ (ม.5)\n` +
+    const subjName = this.subjectsData[this.currentSubject]?.name || 'RywReviewer';
+    const shareText = `📚 ผลการทำแบบทดสอบทบทวน: ${subjName}\n` +
       `🎯 ได้คะแนน: ${correct}/${total} (${pct}%)\n` +
       `⏱️ ใช้เวลา: ${this.metricTime.textContent}\n` +
       `💡 มาฝึกทบทวนและทำซ้ำข้อที่ผิดได้ที่ RywReviewer!`;
@@ -1777,7 +2015,9 @@ class ExamApp {
     this.flashcardCategory.textContent = q.category;
     this.flashcardDifficulty.textContent = q.difficulty_label;
     this.flashcardQuestion.textContent = q.question;
-    this.flashcardAnswer.textContent = `${q.answer_letter}. ${q.choices[q.answer]}`;
+    this.flashcardAnswer.textContent = q.type === 'fill'
+      ? `✍️ เติมคำ: ${q.answerText}`
+      : `${q.answer_letter}. ${q.choices[q.answer]}`;
     this.flashcardExplanation.textContent = q.explanation;
     this.flashcardCounter.textContent = `การ์ดที่ ${this.flashcardIndex + 1} จาก ${this.allQuestions.length}`;
 
@@ -1838,10 +2078,13 @@ class ExamApp {
 
     const filtered = this.allQuestions.filter(q => {
       const matchDiff = diff === 'all' || q.difficulty === diff;
+      const choicesMatch = q.type === 'fill'
+        ? ((q.answerText || '').toLowerCase().includes(query) || (q.acceptedAnswers || []).some(a => a.toLowerCase().includes(query)))
+        : (q.choices || []).some(c => c.toLowerCase().includes(query));
       const matchQuery = !query || 
         q.question.toLowerCase().includes(query) ||
         q.explanation.toLowerCase().includes(query) ||
-        q.choices.some(c => c.toLowerCase().includes(query));
+        choicesMatch;
       return matchDiff && matchQuery;
     });
 
@@ -1860,7 +2103,7 @@ class ExamApp {
         </div>
         <div style="font-weight:700; font-size:1rem; margin-bottom:0.5rem;">ข้อที่ ${q.id}. ${q.question}</div>
         <div style="background:rgba(16,185,129,0.1); color:#059669; padding:0.5rem 0.75rem; border-radius:8px; font-weight:700; font-size:0.95rem; margin-bottom:0.4rem;">
-          ✓ เฉลย: ${q.answer_letter}. ${q.choices[q.answer]}
+          ${q.type === 'fill' ? `✓ เติมคำ: ${q.answerText}` : `✓ เฉลย: ${q.answer_letter}. ${q.choices[q.answer]}`}
         </div>
         <div style="font-size:0.9rem; color:var(--text-muted); line-height:1.5;">
           <strong>คำอธิบายภาษาไทย:</strong> ${q.explanation}
@@ -1872,6 +2115,11 @@ class ExamApp {
   // --- KEYBOARD CONTROLS (Multi-layout safe) ---
   handleKeyboard(e) {
     if (this.activeTab !== 'quiz' || this.screenQuiz.style.display !== 'block') return;
+
+    // Never intercept typing inside inputs/textareas (e.g. Fill-in-the-Blank or Nickname modal)
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      return;
+    }
 
     // Esc to exit or close active modals
     if (e.key === 'Escape') {
@@ -1893,15 +2141,15 @@ class ExamApp {
 
     const codeToChoice = {
       'Digit1': 0, 'Numpad1': 0, 'KeyA': 0,
-      'Digit2': 0, 'Numpad2': 1, 'KeyB': 1,
-      'Digit3': 0, 'Numpad3': 2, 'KeyC': 2,
-      'Digit4': 0, 'Numpad4': 3, 'KeyD': 3
+      'Digit2': 1, 'Numpad2': 1, 'KeyB': 1,
+      'Digit3': 2, 'Numpad3': 2, 'KeyC': 2,
+      'Digit4': 3, 'Numpad4': 3, 'KeyD': 3
     };
 
     if (codeToChoice[e.code] !== undefined) {
       const idx = codeToChoice[e.code];
       const q = this.quizQuestions[this.currentIndex];
-      if (q && idx < q.choices.length) {
+      if (q && q.type !== 'fill' && Array.isArray(q.choices) && idx < q.choices.length) {
         this.handleAnswerSelect(q, idx);
       }
     }
@@ -2089,12 +2337,26 @@ class ExamApp {
     const bannerTitle = document.querySelector('.study-banner-title');
     const bannerDesc = document.querySelector('.study-banner-desc');
     if (bannerTitle && bannerDesc) {
-      if (subjectId === 'history') {
+      if (subjectId === 'biology') {
+        bannerTitle.textContent = 'ยังไม่มั่นใจ? อ่านสรุปชีววิทยา ม.5 ครบ 6 บทก่อนสอบ (จากสไลด์ 115 หน้า 100%)';
+        bannerDesc.textContent = 'ปาก/ฟัน/ต่อมน้ำลาย, กระเพาะ 4 เซลล์, ลำไส้เล็ก/วิลลัส/การดูดซึม, ลำไส้ใหญ่ & ระบบย่อยสัตว์ พร้อมคำสำคัญออกสอบเติมคำ!';
+      } else if (subjectId === 'history') {
         bannerTitle.textContent = 'ยังไม่มั่นใจ? อ่านสรุปประวัติศาสตร์สากล ม.5 (เวลา ศักราช ยุคสมัย อารยธรรมจีน)';
         bannerDesc.textContent = 'สูตรเทียบ 6 ศักราช (พ.ศ. ค.ศ. ฮ.ศ. ม.ศ. จ.ศ. ร.ศ.), แหล่งโบราณคดี และสรุป 11 ราชวงศ์จีน อ่านจบเข้าใจใน 5 นาที';
       } else {
         bannerTitle.textContent = 'ยังไม่มั่นใจ? อ่านสรุปบทเรียนเข้มข้นก่อนเริ่มสอบ (2 บทหลัก)';
         bannerDesc.textContent = 'สรุปองค์กรธุรกิจ และ วงจรชีวิตธุรกิจ พร้อมตารางเปรียบเทียบและจุดเน้นข้อสอบ อ่านจบเข้าใจใน 5 นาที';
+      }
+    }
+
+    // Show/hide Question Format selector when subject has Fill-in-the-blank questions
+    const formatSection = document.getElementById('format-section');
+    const hasFillInSubject = this.allQuestions.some(q => q.type === 'fill');
+    if (formatSection) {
+      formatSection.style.display = hasFillInSubject ? 'block' : 'none';
+      if (!hasFillInSubject) {
+        this.config.questionFormat = 'all';
+        document.querySelectorAll('.format-pill').forEach(p => p.classList.toggle('active', p.dataset.format === 'all'));
       }
     }
 
@@ -2148,13 +2410,44 @@ class ExamApp {
   updateLearnTabContent() {
     const learnThurakid = document.getElementById('learn-content-thurakid');
     const learnHistory = document.getElementById('learn-content-history');
+    const learnBiology = document.getElementById('learn-content-biology');
     const badge = document.querySelector('.learn-header-badge');
     const title = document.querySelector('.learn-header-title');
     const sub = document.querySelector('.learn-header-sub');
     const pillsContainer = document.querySelector('.learn-filter-pills');
 
-    if (this.currentSubject === 'history') {
+    if (this.currentSubject === 'biology') {
       if (learnThurakid) learnThurakid.style.display = 'none';
+      if (learnHistory) learnHistory.style.display = 'none';
+      if (learnBiology) learnBiology.style.display = 'block';
+      if (badge) badge.textContent = '📖 เอกสารทบทวนเตรียมสอบ • ชีววิทยา ม.5 (ครบทั้ง 3 ชุดสไลด์ 115 หน้า)';
+      if (title) title.textContent = 'สรุปเข้มชีววิทยา: การย่อยอาหารและการดูดซึมในคนและสัตว์';
+      if (sub) sub.textContent = 'เจาะลึกปาก/ฟัน/ต่อมน้ำลาย, กระเพาะ 4 เซลล์, เอนไซม์ลำไส้เล็ก, วิลลัส/การดูดซึม, ลำไส้ใหญ่, สัตว์เซลล์เดียว & สัตว์เคี้ยวเอื้อง 4 ห้อง';
+      const searchBox = document.getElementById('learn-search-box');
+      if (searchBox) searchBox.placeholder = '🔍 ค้นหาคำสำคัญ เช่น วิลลัส, ไคโลไมครอน, Parietal cell, Rumen, ทริปซิน...';
+      if (pillsContainer) {
+        pillsContainer.innerHTML = `
+          <button class="learn-filter-btn active" data-chapter="all">🌟 เนื้อหาทั้งหมด (6 บท)</button>
+          <button class="learn-filter-btn" data-chapter="bio_ch1">👄 บทที่ 1: ปาก &amp; กลืน</button>
+          <button class="learn-filter-btn" data-chapter="bio_ch2">🫃 บทที่ 2: กระเพาะอาหาร</button>
+          <button class="learn-filter-btn" data-chapter="bio_ch3">🧬 บทที่ 3: ลำไส้เล็ก &amp; เอนไซม์</button>
+          <button class="learn-filter-btn" data-chapter="bio_ch4">🩸 บทที่ 4: การดูดซึม &amp; ลำไส้ใหญ่</button>
+          <button class="learn-filter-btn" data-chapter="bio_ch5">🦠 บทที่ 5: เซลล์เดียว &amp; ไม่สมบูรณ์</button>
+          <button class="learn-filter-btn" data-chapter="bio_ch6">🐄 บทที่ 6: สัตว์สมบูรณ์ &amp; 4 ห้อง</button>
+        `;
+        pillsContainer.querySelectorAll('.learn-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pillsContainer.querySelectorAll('.learn-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.filterLearnChapter(btn.dataset.chapter);
+            this.playSound('click');
+          });
+        });
+      }
+      this.filterLearnChapter('all');
+    } else if (this.currentSubject === 'history') {
+      if (learnThurakid) learnThurakid.style.display = 'none';
+      if (learnBiology) learnBiology.style.display = 'none';
       if (learnHistory) learnHistory.style.display = 'block';
       if (badge) badge.textContent = '📖 เอกสารทบทวนเตรียมสอบ • ประวัติศาสตร์สากล ม.5';
       if (title) title.textContent = 'สรุปเข้มก่อนสอบ: เวลา ยุคสมัย และอารยธรรมจีน';
@@ -2181,6 +2474,7 @@ class ExamApp {
     } else {
       if (learnThurakid) learnThurakid.style.display = 'block';
       if (learnHistory) learnHistory.style.display = 'none';
+      if (learnBiology) learnBiology.style.display = 'none';
       if (badge) badge.textContent = '📖 เอกสารทบทวนเตรียมสอบ • การงานอาชีพ 2 (งานธุรกิจ) ม.5';
       if (title) title.textContent = 'สรุปเนื้อหาเข้มข้น: องค์กรธุรกิจ และ วงจรชีวิตธุรกิจ';
       if (sub) sub.textContent = 'รวบรวมประเด็นหลัก คำจำกัดความ จุดเน้นข้อสอบ และตารางเปรียบเทียบครบถ้วนตามบทเรียน อ่านจบเข้าใจได้ใน 5-10 นาที';
@@ -2269,9 +2563,13 @@ class ExamApp {
           id: q.id,
           subject: q.subject || this.currentSubject,
           lesson: q.lesson || 1,
+          type: q.type || 'mcq',
           question: q.question,
           choices: q.choices,
           answer: q.answer,
+          answerText: q.answerText,
+          acceptedAnswers: q.acceptedAnswers,
+          hint: q.hint,
           explanation: q.explanation,
           category: q.category,
           difficulty: q.difficulty,
@@ -2336,6 +2634,20 @@ class ExamApp {
       const drillQuestions = wrongList.map(item => {
         const found = this.allQuestions.find(q => q.id === item.id);
         if (found) return found;
+        if (item.type === 'fill') {
+          return {
+            id: item.id,
+            type: 'fill',
+            question: item.question,
+            answerText: item.answerText || '',
+            acceptedAnswers: item.acceptedAnswers || [item.answerText || ''],
+            hint: item.hint,
+            explanation: item.explanation || 'ทบทวนหัวข้อนี้อย่างละเอียดเพื่อความแม่นยำ',
+            category: item.category || 'ติวซ่อมจุดอ่อน',
+            difficulty: item.difficulty || 'medium',
+            difficulty_label: item.difficulty_label || 'ปานกลาง'
+          };
+        }
         return {
           id: item.id,
           question: item.question,
@@ -2361,7 +2673,7 @@ class ExamApp {
       const stats = JSON.parse(localStorage.getItem('rywreviewer_stats') || '{}');
       const wrongBank = JSON.parse(localStorage.getItem('rywreviewer_wrong_bank') || '{}');
 
-      ['thurakid', 'history'].forEach(subKey => {
+      Object.keys(this.subjectsData).forEach(subKey => {
         const subData = this.subjectsData[subKey];
         if (!subData || !subData.questions) return;
         const total = subData.questions.length;
